@@ -1,0 +1,378 @@
+{
+  "models": {
+    "sd15": {
+      "source": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "unreachable_copies": [],
+      "files": {
+        "feature_extractor/preprocessor_config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "model_index.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "README.md": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "safety_checker/config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "scheduler/scheduler_config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "text_encoder/config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "text_encoder/model.fp16.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ],
+          "independent_copies_with_file": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "benjamin-paine/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ]
+        },
+        "tokenizer/merges.txt": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "tokenizer/special_tokens_map.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "tokenizer/tokenizer_config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "tokenizer/vocab.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "unet/config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "unet/diffusion_pytorch_model.fp16.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ],
+          "independent_copies_with_file": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "benjamin-paine/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ]
+        },
+        "vae/config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "vae/diffusion_pytorch_model.fp16.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ],
+          "independent_copies_with_file": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "benjamin-paine/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ]
+        },
+        "vae/diffusion_pytorch_model.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "benjamin-paine/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ],
+          "independent_copies_with_file": [
+            "sd-legacy/stable-diffusion-v1-5",
+            "runwayml/stable-diffusion-v1-5",
+            "benjamin-paine/stable-diffusion-v1-5",
+            "Jinstudio/stable-diffusion-v1-5",
+            "flishh/stable-diffusion-v1-5"
+          ]
+        }
+      }
+    },
+    "sd21base": {
+      "source": "https://huggingface.co/sd2-community/stable-diffusion-2-1-base",
+      "revision": "4e63672c03103b6c636b8fb4119ba982469b2955",
+      "unreachable_copies": [
+        "stabilityai/stable-diffusion-2-1-base",
+        "webui/stable-diffusion-2-1-base"
+      ],
+      "files": {
+        "feature_extractor/preprocessor_config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "model_index.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "README.md": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "scheduler/scheduler_config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "text_encoder/config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "text_encoder/model.fp16.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ],
+          "independent_copies_with_file": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ]
+        },
+        "tokenizer/merges.txt": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "tokenizer/special_tokens_map.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "tokenizer/tokenizer_config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "tokenizer/vocab.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "unet/config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "unet/diffusion_pytorch_model.fp16.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ],
+          "independent_copies_with_file": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ]
+        },
+        "vae/config.json": {
+          "format": "text/json",
+          "unchanged_since_download": true,
+          "matches_source_repo": null,
+          "independent_copies_matching": [],
+          "independent_copies_with_file": []
+        },
+        "vae/diffusion_pytorch_model.fp16.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ],
+          "independent_copies_with_file": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ]
+        },
+        "vae/diffusion_pytorch_model.safetensors": {
+          "format": "safetensors",
+          "unchanged_since_download": true,
+          "matches_source_repo": true,
+          "independent_copies_matching": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ],
+          "independent_copies_with_file": [
+            "Manojb/stable-diffusion-2-1-base",
+            "mrvaiper/stable-diffusion-2-1-base"
+          ]
+        }
+      }
+    }
+  },
+  "files": {
+    "stable_signature/sd2_decoder.pth": {
+      "unchanged_since_download": true,
+      "published_hash": null,
+      "format": "pickle (.pth)",
+      "pickle_globals": [
+        "collections.OrderedDict",
+        "torch.FloatStorage",
+        "torch._utils._rebuild_tensor_v2"
+      ],
+      "weights_only_load": "ok"
+    },
+    "stable_signature/dec_48b_whit.torchscript.pt": {
+      "unchanged_since_download": true,
+      "published_hash": null,
+      "format": "torchscript (zip + pickle)",
+      "pickle_globals": [
+        "__torch__.torch.nn.modules.activation.GELU",
+        "__torch__.torch.nn.modules.batchnorm.BatchNorm2d",
+        "__torch__.torch.nn.modules.batchnorm.___torch_mangle_4.BatchNorm2d",
+        "__torch__.torch.nn.modules.container.Sequential",
+        "__torch__.torch.nn.modules.container.___torch_mangle_1.Sequential",
+        "__torch__.torch.nn.modules.container.___torch_mangle_5.Sequential",
+        "__torch__.torch.nn.modules.container.___torch_mangle_7.Sequential",
+        "__torch__.torch.nn.modules.container.___torch_mangle_8.Sequential",
+        "__torch__.torch.nn.modules.conv.Conv2d",
+        "__torch__.torch.nn.modules.conv.___torch_mangle_0.Conv2d",
+        "__torch__.torch.nn.modules.conv.___torch_mangle_3.Conv2d",
+        "__torch__.torch.nn.modules.linear.Linear",
+        "__torch__.torch.nn.modules.pooling.AdaptiveAvgPool2d",
+        "__torch__.utils_model.ConvBNRelu",
+        "__torch__.utils_model.HiddenDecoder",
+        "__torch__.utils_model.___torch_mangle_2.ConvBNRelu",
+        "__torch__.utils_model.___torch_mangle_6.ConvBNRelu",
+        "collections.OrderedDict",
+        "torch.FloatStorage",
+        "torch.LongStorage",
+        "torch._utils._rebuild_tensor_v2",
+        "torch.jit._pickle.build_intlist"
+      ]
+    },
+    "corvi23/weights.zip": {
+      "unchanged_since_download": true,
+      "published_hash": null,
+      "format": "zip archive"
+    },
+    "corvi23/weights/Grag2021_latent/model_epoch_best.pth": {
+      "unchanged_since_download": true,
+      "published_hash": null,
+      "format": "pickle (.pth)",
+      "pickle_globals": [
+        "collections.OrderedDict",
+        "torch.FloatStorage",
+        "torch.LongStorage",
+        "torch._utils._rebuild_tensor_v2"
+      ],
+      "weights_only_load": "ok"
+    },
+    "corvi23/weights/Grag2021_progan/model_epoch_best.pth": {
+      "unchanged_since_download": true,
+      "published_hash": null,
+      "format": "pickle (.pth)",
+      "pickle_globals": [
+        "collections.OrderedDict",
+        "torch.FloatStorage",
+        "torch.LongStorage",
+        "torch._utils._rebuild_tensor_v2"
+      ],
+      "weights_only_load": "ok"
+    }
+  }
+}
