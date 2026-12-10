@@ -1,0 +1,37 @@
+# Images (kept on disk and in OneDrive, never in git)
+images/real/
+images/generated/
+images/adapted/
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Large Open Images source files (re-downloadable from Google; links in Phase1_Download_List.md)
+images/metadata/oidv7-*-annotations-*.csv
+images/metadata/*-images-with-rotation.csv
+
+# Model weights and data kept outside the repo (C:\ThesisData)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.zip
+models/
+ThesisData/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS and editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
