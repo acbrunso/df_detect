@@ -1,8 +1,8 @@
 """Make ONE test image with Stable Diffusion 1.5 (standard decoder, no watermark).
 
 Run from the df_detect folder with the project environment active:
-    python try_one_image.py
-    python try_one_image.py --prompt "a photo of a red barn in a snowy field" --seed 7
+    .\\ThesisData\\venv\\Scripts\\python.exe ".\\1 create_fake_images\\try_one_image.py"
+    .\\ThesisData\\venv\\Scripts\\python.exe ".\\1 create_fake_images\\try_one_image.py" --prompt "a photo of a red barn in a snowy field" --seed 7
 
 The image is saved to images\\fake\\test_sd15_seed<seed>.png and the settings
 are printed so the image can be made again.
@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 from diffusers import StableDiffusionPipeline
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # df_detect
 MODEL = HERE / "ThesisData" / "models" / "sd15"
 OUT = HERE / "images" / "fake"
 
