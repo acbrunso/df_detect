@@ -8,7 +8,7 @@ images/metadata/fakes.csv (settings, SHA-256, watermark bit accuracy).
 Resumable: images already listed in fakes.csv and present on disk are skipped.
 
 Run from df_detect (laptop plugged in):
-    .\\ThesisData\\venv\\Scripts\\python.exe ".\\1 create_fake_images\\generate_fakes.py"
+    .\\ThesisData\\venv\\Scripts\\python.exe .\\1_create_fake_images\\generate_fakes.py
 Options: --limit N (only the first N not yet made, for a test), --generator sd15|sd21base,
          --out DIR, --log FILE.
 """

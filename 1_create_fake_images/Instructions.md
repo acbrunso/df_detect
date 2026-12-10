@@ -2,7 +2,7 @@
 
 How to make the 5,000 AI-generated images for Phase 1. Each fake is made from the caption of one real photo. Half are made with SD 1.5 and half with SD 2.1 base, and every image is finished by Stable Signature's watermarked decoder, so it carries the hidden watermark.
 
-The scripts live in this folder (`df_detect\1 create_fake_images`) and are run from the `df_detect` folder:
+The scripts live in this folder (`df_detect\1_create_fake_images`) and are run from the `df_detect` folder:
 
 | Script | What it does |
 |---|---|
@@ -16,13 +16,13 @@ The scripts live in this folder (`df_detect\1 create_fake_images`) and are run f
 1. **Open PowerShell in `df_detect`.** In File Explorer, go to `Thesis\Testing\df_detect`, click in the address bar, type `powershell` and press Enter.
 2. **Make the prompts.** This takes a few seconds. It has already been run once, and running it again gives the same result.
    ```powershell
-   .\ThesisData\venv\Scripts\python.exe ".\1 create_fake_images\make_prompts.py"
+   .\ThesisData\venv\Scripts\python.exe .\1_create_fake_images\make_prompts.py
    ```
    It writes `images\metadata\prompts.csv`: one prompt per real photo (5,000), split 2,500 for SD 1.5 and 2,500 for SD 2.1 base, each with its own seed.
 3. **Check `prompts.csv` in Excel.** Skim it and tell Claude about anything that looks wrong. Prompts start with "A photograph:" followed by the cleaned caption. Some mention "text" or "watermark" because the real photo shows one, and SD may draw text for those.
 4. **Plug in the laptop, then generate the images:**
    ```powershell
-   .\ThesisData\venv\Scripts\python.exe ".\1 create_fake_images\generate_fakes.py"
+   .\ThesisData\venv\Scripts\python.exe .\1_create_fake_images\generate_fakes.py
    ```
    - The run takes about **4 hours**: roughly 2.7 seconds per image, plus about 20 seconds to load each model.
    - Images are saved to `images\fake` as `fake_00000.png` and so on.
@@ -35,7 +35,7 @@ The scripts live in this folder (`df_detect\1 create_fake_images`) and are run f
 
 | Item | Location | In GitHub? |
 |---|---|---|
-| Scripts and these instructions | `df_detect\1 create_fake_images\` | Yes |
+| Scripts and these instructions | `df_detect\1_create_fake_images\` | Yes |
 | Prompts and the image log | `df_detect\images\metadata\prompts.csv`, `fakes.csv` | Yes |
 | Fake images | `df_detect\images\fake\` | No (synced by OneDrive) |
 | Captions the prompts come from | `df_detect\images\real\metadata\` | No |

@@ -10,7 +10,7 @@ Each photo is assigned a generator (2,500 SD 1.5, 2,500 SD 2.1 base, shuffled
 with a fixed seed) and its own seed.
 
 Run from df_detect:
-    .\\ThesisData\\venv\\Scripts\\python.exe ".\\1 create_fake_images\\make_prompts.py"
+    .\\ThesisData\\venv\\Scripts\\python.exe .\\1_create_fake_images\\make_prompts.py
 Writes images/metadata/prompts.csv.
 """
 import csv, json, random, re
