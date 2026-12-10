@@ -1,0 +1,25 @@
+# Phase 1 Flow: Every Stage in Order
+
+This lists each stage of the detector testing in order, with which scripts exist and which still need writing. The plan is to walk the whole flow with one image (or a handful) before any long run.
+
+Status key: **Ready** means the script exists and has been tested. **To build** means it has not been written yet. **Decision** means a choice Anthony needs to make first.
+
+| # | Stage | What happens | Status |
+|---|---|---|---|
+| 1 | Make prompts | One short prompt per real photo, from its caption | **Ready** (`1_create_fake_images\make_prompts.py`) |
+| 2 | Generate fakes | Watermarked images from SD 1.5 and SD 2.1 base | **Ready** (`1_create_fake_images\generate_fakes.py`, use `--limit 1` to test) |
+| 3 | Watermark check | Each fake's watermark score is already logged in `fakes.csv`. Still to add: the same check on real photos, to confirm they do not falsely show a watermark | **To build** |
+| 4 | Prepare test images | Crop and resize real photos to 512 by 512 and save them as PNG, like the fakes. Then split everything into 10 trials of 500 real plus 500 fake | **To build**. **Decision:** image preparation (plan section 5.4) |
+| 5 | Detector wrappers | One small script per detector that takes an image and returns a score: AEROBLADE (reconstruction error), Corvi23 (AI probability), Stable Signature (bit accuracy) | **To build**. **Decision:** which Corvi23 model (latent recommended) |
+| 6 | Baseline (round 0) | Score every image with each detector, set each decision threshold, and confirm accuracy is at least 70 percent | **To build**. **Decision:** how AEROBLADE's threshold is set (plan section 5.2) |
+| 7 | Square Attack rounds | Each round, nudge each not-yet-beaten fake with a fixed number of score queries, within 8/255. Repeat up to 20 rounds or until chance | **To build**. **Decisions:** queries per round (100 proposed), SSIM rule (plan section 5.3) |
+| 8 | Per-round measures | After each round: accuracy, recall, specificity and SSIM, saved per trial | **To build** (part of stage 7) |
+| 9 | Cross-detector check (H2) | Send each trial's final adapted fakes to the other two detectors and record which switch from caught to missed | **To build** |
+| 10 | Analysis | Half-life, rounds to 90, 80, 70 and 60 percent and to chance, ending condition, the log-rank test (H1), McNemar tests (H2), and Tables 6 and 7 | **To build** |
+
+## One-image walkthrough
+
+1. Make one fake: `generate_fakes.py --limit 1` (see `1_create_fake_images\Instructions.md`).
+2. Then stages 3 to 9 run on that one fake plus one real photo, step by step, so each output can be inspected.
+3. Then the pilot (stage 6 at small scale, about 100 plus 100 images) measures speed and confirms the 70 percent baseline.
+4. Only then come the full runs.

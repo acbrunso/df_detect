@@ -31,6 +31,17 @@ The scripts live in this folder (`df_detect\1_create_fake_images`) and are run f
    - Keep the laptop from sleeping: Settings > System > Power > Screen and sleep > "Never" while plugged in.
 5. **Note the two lines it prints at the end and report them to Claude:** the number of images, and the watermark bit accuracy (median and lowest). The full watermark check comes next.
 
+## Trying it with one image first
+
+To walk through the whole flow before the long run, make just one watermarked fake:
+```powershell
+.\ThesisData\venv\Scripts\python.exe .\1_create_fake_images\generate_fakes.py --limit 1
+```
+- This makes `images\fake\fake_00000.png` (SD 2.1 base, from the first prompt) and one row in `images\metadata\fakes.csv`.
+- It takes about 25 seconds, mostly loading the model.
+- Add `--generator sd15` to make the first SD 1.5 image instead.
+- When you later run the full command, it keeps this image and makes the rest.
+
 ## Where things go
 
 | Item | Location | In GitHub? |
