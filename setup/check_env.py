@@ -1,13 +1,13 @@
 """Quick environment check: imports, GPU, and that each downloaded model file opens.
 Also adds SHA-256 hashes of the unzipped Corvi23 weights to provenance.json.
-Run: C:\\ThesisData\\venv\\Scripts\\python.exe setup\\check_env.py
+Run from df_detect: ThesisData\\venv\\Scripts\\python.exe setup\\check_env.py
 """
 import hashlib, importlib, json
 from pathlib import Path
 
 import torch
 
-M = Path(r"C:\ThesisData\models")
+M = Path(__file__).resolve().parents[1] / "ThesisData" / "models"
 PROV = Path(__file__).parent / "provenance.json"
 
 for mod in ["diffusers", "transformers", "accelerate", "lpips", "skimage", "lifelines",

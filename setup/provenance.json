@@ -5,7 +5,7 @@
       "source": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5",
       "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
       "license": "CreativeML OpenRAIL-M",
-      "path": "C:\\ThesisData\\models\\sd15",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\models\\sd15",
       "sha256": {
         "feature_extractor/preprocessor_config.json": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2",
         "model_index.json": "e2f6f22e274374010aec30c79eb2d6e53fff4a36ac0225523a92cb2d41a83347",
@@ -29,7 +29,7 @@
       "source": "https://huggingface.co/sd2-community/stable-diffusion-2-1-base",
       "revision": "4e63672c03103b6c636b8fb4119ba982469b2955",
       "license": "CreativeML Open RAIL++-M",
-      "path": "C:\\ThesisData\\models\\sd21base",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\models\\sd21base",
       "sha256": {
         "feature_extractor/preprocessor_config.json": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2",
         "model_index.json": "518553e098fdaa4153d9a92139e344e44f53bb329c22f383293e3099c4f1bad2",
@@ -53,33 +53,33 @@
     "stable_signature/sd2_decoder.pth": {
       "source": "https://dl.fbaipublicfiles.com/ssl_watermarking/sd2_decoder.pth",
       "license": "CC BY-NC 4.0",
-      "path": "C:\\ThesisData\\models\\stable_signature\\sd2_decoder.pth",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\models\\stable_signature\\sd2_decoder.pth",
       "bytes": 198009953,
       "sha256": "36f3a926ba080a0fe29952cd3895661736da68619a71c8166d5c44de3612965a"
     },
     "stable_signature/dec_48b_whit.torchscript.pt": {
       "source": "https://dl.fbaipublicfiles.com/ssl_watermarking/dec_48b_whit.torchscript.pt",
       "license": "CC BY-NC 4.0",
-      "path": "C:\\ThesisData\\models\\stable_signature\\dec_48b_whit.torchscript.pt",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\models\\stable_signature\\dec_48b_whit.torchscript.pt",
       "bytes": 1226802,
       "sha256": "77cd0a2040b9391233bbcd79c1adf00816b196089cbb844da40035f854637a04"
     },
     "corvi23/weights.zip": {
       "source": "https://drive.usercontent.google.com/download?id=1sAoAuOGCWS4dAMBhDkRHgBf4SgBgvkVf&export=download&confirm=t",
       "license": "Apache-2.0",
-      "path": "C:\\ThesisData\\models\\corvi23\\weights.zip",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\models\\corvi23\\weights.zip",
       "bytes": 506074366,
       "sha256": "253c524cb7919b097279c5d56a1ba048856103f05c03fae6b96017826f2876d9"
     },
     "corvi23/weights/Grag2021_latent/model_epoch_best.pth": {
       "source": "unzipped from corvi23/weights.zip",
-      "path": "C:\\ThesisData\\models\\corvi23\\weights\\Grag2021_latent\\model_epoch_best.pth",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\testing\\df_detect\\ThesisData\\models\\corvi23\\weights\\Grag2021_latent\\model_epoch_best.pth",
       "bytes": 282549121,
       "sha256": "0168451e84a2a35d0b141ad4f2e361a74efdd06eb8d11434087f8a0bb6e3abad"
     },
     "corvi23/weights/Grag2021_progan/model_epoch_best.pth": {
       "source": "unzipped from corvi23/weights.zip",
-      "path": "C:\\ThesisData\\models\\corvi23\\weights\\Grag2021_progan\\model_epoch_best.pth",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\testing\\df_detect\\ThesisData\\models\\corvi23\\weights\\Grag2021_progan\\model_epoch_best.pth",
       "bytes": 282549121,
       "sha256": "25ac8e1614fc3e6ab4a3325948b758e4be6273e713ada71f53d46d9b64070f81"
     }
@@ -89,25 +89,25 @@
       "source": "https://github.com/facebookresearch/stable_signature",
       "commit": "c91217c06e953a4eaf270ef9de4a3939bcea3366",
       "license": "CC BY-NC 4.0 (src/ldm, src/taming MIT)",
-      "path": "C:\\ThesisData\\code\\stable_signature"
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\code\\stable_signature"
     },
     "DMimageDetection": {
       "source": "https://github.com/grip-unina/DMimageDetection",
       "commit": "745ad9e1eee82bdac4aab6e1e7e7dbf20753633a",
       "license": "Apache-2.0",
-      "path": "C:\\ThesisData\\code\\DMimageDetection"
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\code\\DMimageDetection"
     },
     "aeroblade": {
       "source": "https://github.com/jonasricker/aeroblade",
       "commit": "50fc2b22c929fdc481757adc4bc81bf98d36f9fc",
       "license": "no license file",
-      "path": "C:\\ThesisData\\code\\aeroblade"
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\code\\aeroblade"
     },
     "square-attack": {
       "source": "https://github.com/max-andr/square-attack",
       "commit": "ea95eebb5aca62ec790a927b5aa985ba4e87245c",
       "license": "BSD-3-Clause (LICENSE file)",
-      "path": "C:\\ThesisData\\code\\square-attack"
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\code\\square-attack"
     }
   }
 }

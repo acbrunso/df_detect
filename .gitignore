@@ -12,7 +12,7 @@ images/adapted/
 images/metadata/oidv7-*-annotations-*.csv
 images/metadata/*-images-with-rotation.csv
 
-# Model weights and data kept outside the repo (C:\ThesisData)
+# Model weights and data kept outside the repo (df_detect\ThesisData: venv, models, reference code)
 *.pth
 *.pt
 *.ckpt

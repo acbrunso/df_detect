@@ -1,7 +1,7 @@
-"""Download the Phase 1 models and reference code into C:\\ThesisData and record
+"""Download the Phase 1 models and reference code into df_detect\\ThesisData (git-ignored) and record
 provenance (source URL, revision, SHA-256) in setup/provenance.json.
 
-Run with the project venv:  C:\\ThesisData\\venv\\Scripts\\python.exe setup\\download_models.py
+Run from df_detect:  ThesisData\\venv\\Scripts\\python.exe setup\\download_models.py
 Safe to re-run: files already present are kept and re-hashed.
 """
 import hashlib, json, subprocess, sys, urllib.request
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from huggingface_hub import HfApi, snapshot_download
 
-DATA = Path(r"C:\ThesisData")
+DATA = Path(__file__).resolve().parents[1] / "ThesisData"
 MODELS, CODE = DATA / "models", DATA / "code"
 PROV = Path(__file__).parent / "provenance.json"
 

@@ -1,6 +1,6 @@
-﻿# Phase 1 environment (Python 3.12.10, Windows 11, RTX 5080 Laptop GPU)
-# Install: python -m venv C:\ThesisData\venv
-#          C:\ThesisData\venv\Scripts\python.exe -m pip install -r requirements.txt
+# Phase 1 environment (Python 3.12.10, Windows 11, RTX 5080 Laptop GPU)
+# Install: python -m venv ThesisData\venv   (run from df_detect)
+#          ThesisData\venv\Scripts\python.exe -m pip install -r requirements.txt
 --extra-index-url https://download.pytorch.org/whl/cu128
 accelerate==1.16.0
 annotated-doc==0.0.7
