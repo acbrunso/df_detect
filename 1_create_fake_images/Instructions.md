@@ -18,7 +18,7 @@ The scripts live in this folder (`df_detect\1_create_fake_images`) and are run f
    .\ThesisData\venv\Scripts\python.exe .\1_create_fake_images\make_prompts.py
    ```
    It writes `images\metadata\prompts.csv`: one prompt per real photo (5,000), split 2,500 for SD 1.5 and 2,500 for SD 2.1 base, each with its own seed.
-3. **Check `prompts.csv` in Excel.** Skim it and tell Claude about anything that looks wrong. Prompts start with "A photograph:" followed by the cleaned caption. Some mention "text" or "watermark" because the real photo shows one, and SD may draw text for those.
+3. **Check `prompts.csv` in Excel.** Skim it for anything that looks wrong, such as empty, cut-off or garbled prompts. Prompts start with "A photograph:" followed by the cleaned caption. Some mention "text" or "watermark" because the real photo shows one, and SD may draw text for those.
 4. **Plug in the laptop, then generate the images:**
    ```powershell
    .\ThesisData\venv\Scripts\python.exe .\1_create_fake_images\generate_fakes.py
@@ -28,7 +28,7 @@ The scripts live in this folder (`df_detect\1_create_fake_images`) and are run f
    - Each image gets a row in `images\metadata\fakes.csv` with its prompt, model, seed, settings, file hash and watermark score.
    - If the run stops (sleep, restart, Ctrl+C), run the same command again. It picks up where it left off.
    - Keep the laptop from sleeping: Settings > System > Power > Screen and sleep > "Never" while plugged in.
-5. **Note the two lines it prints at the end and report them to Claude:** the number of images, and the watermark bit accuracy (median and lowest). The full watermark check comes next.
+5. **Check the two lines it prints at the end.** It should report 5,000 fake images, and a watermark bit accuracy with a median near 1.0 and a lowest value of at least 0.85 (41 of 48 bits). If it reports fewer than 5,000, run the same command again; it picks up where it left off. If the lowest value is below 0.85, the watermark check (`2_watermark_check`) shows which images are affected.
 
 ## Trying it with one image first
 
@@ -52,7 +52,7 @@ To walk through the whole flow before the long run, make just one watermarked fa
 
 ## Test run (Dec 10, 2026)
 
-Before handing this over, Claude made 12 test images (8 SD 1.5, 4 SD 2.1 base) outside the project folders, then deleted them.
+Before the full run, 12 test images were made (8 SD 1.5, 4 SD 2.1 base) outside the project folders, then deleted them.
 - **Watermark:** read back correctly from both generators. 10 of 12 images were 100 percent correct, and the other 2 had 47 of 48 bits right. This confirms that SD 1.5 and SD 2.1 share the watermarked decoder.
 - **Speed:** about 2.5 to 2.7 seconds per image.
 - **Resume:** a stopped run picked up where it left off.

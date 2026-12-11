@@ -30,7 +30,7 @@ The original images in `images\real` and `images\fake` are never changed.
    .\ThesisData\venv\Scripts\python.exe .\3_prepare_test_images\prepare_images.py
    ```
    It should take a few minutes. If it stops, run it again; it skips images already done. Then repeat step 3 on the full set.
-5. **Report the last lines it prints to Claude.** They give the number of prepared real and fake images (5,000 each when complete).
+5. **Check the last lines.** You should see 5,000 real and 5,000 fake. If not, run it again. If the count is still short, check that all 5,000 fakes exist in `images\fake`.
 
 ## What it creates
 
@@ -66,7 +66,7 @@ The original images in `images\real` and `images\fake` are never changed.
 
 ## Test run (Dec 10, 2026)
 
-Claude ran `--limit 1`:
+The script was run with `--limit 1`:
 - **Trials:** all 10,000 images were assigned, with no repeats. Every trial has 500 real, 250 SD 1.5 and 250 SD 2.1 base. `fake_00000` and its real photo (`3fdbaf37813d143b`) are both in trial 5.
 - **Images:** prepared one real photo (`0035a5f752a459e1`, 1,024 by 768, now 512 by 512) and `fake_00000`.
 - **Watermark after JPEG 95:** the fake matched 46 of 48 bits, down from 48 before. It is still well above the 41-bit cutoff and still flagged. The real photo matched 25 of 48 (chance) and was not flagged. The full run will show whether any fakes drop below the cutoff.

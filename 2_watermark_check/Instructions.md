@@ -33,7 +33,7 @@ An image counts as **watermarked** when at least **41 of 48** bits match.
    .\ThesisData\venv\Scripts\python.exe .\2_watermark_check\check_watermarks.py
    ```
    It checks 5,000 fakes and 5,000 real photos. It should take a few minutes.
-4. **Report the summary lines to Claude.** Expected: every fake flagged, no real photo flagged.
+4. **Check the summary lines.** Every fake should be flagged and no real photo should be. If not, open `images\metadata\watermark_check.csv`, sort by `flagged`, and look at the images that came out wrong before going on.
 
 Other options:
 - `--only fake` or `--only real` checks one kind.
@@ -66,6 +66,6 @@ Real photos are read as the JPEG files they are (up to 1,024 pixels). Stage 4 (`
 
 ## Test run (Dec 10, 2026)
 
-Claude ran `--limit 1` on `fake_00000.png` and the first real photo (`0007ef7b46ad6bb8.jpg`).
+The script was run with `--limit 1` on `fake_00000.png` and the first real photo (`0007ef7b46ad6bb8.jpg`).
 - **Fake:** 48 of 48 bits matched, flagged.
 - **Real photo:** 24 of 48 bits matched (pure chance), not flagged.
