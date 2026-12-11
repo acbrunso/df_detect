@@ -8,9 +8,7 @@ images/adapted/
 *.png
 *.webp
 
-# Large Open Images source files (re-downloadable from Google; links in Phase1_Download_List.md)
-images/metadata/oidv7-*-annotations-*.csv
-images/metadata/*-images-with-rotation.csv
+# Google source files (labels, image lists, captions) live in ThesisData/source (ignored below)
 
 # Model weights and data kept outside the repo (df_detect\ThesisData: venv, models, reference code)
 *.pth

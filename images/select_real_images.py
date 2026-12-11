@@ -7,6 +7,8 @@ Rules:
   - At least 3 human-verified positive labels (so the image content is known).
   - Random sample of N images with a fixed seed; a reserve list is also written.
 
+Inputs (Google source files, in ../ThesisData/source/): class descriptions, human and
+machine image labels, and image lists with license for the validation and test sets.
 Outputs (in metadata/): selected_real_images.csv, reserve_real_images.csv,
                         downloader_list.txt, excluded_classes.csv
 Standard library only.
@@ -18,6 +20,7 @@ from pathlib import Path
 N, RESERVE, SEED = 5000, 1000, 20261210
 MACHINE_CUTOFF = 0.3
 M = Path(__file__).parent / "metadata"
+SRC = Path(__file__).resolve().parents[1] / "ThesisData" / "source"
 
 EXCLUDE_EXACT = {
     "person", "man", "woman", "boy", "girl", "child", "baby", "toddler", "people",
@@ -43,7 +46,7 @@ EXCLUDE_EXACT = {
 
 def main():
     names = {}
-    with open(M / "oidv7-class-descriptions.csv", encoding="utf-8") as f:
+    with open(SRC / "oidv7-class-descriptions.csv", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             names[row["LabelName"]] = row["DisplayName"]
     excl = {mid for mid, n in names.items() if n.strip().lower() in EXCLUDE_EXACT}
@@ -57,19 +60,19 @@ def main():
     pos = defaultdict(int)
     bad = set()
     for split in ("val", "test"):
-        with open(M / f"oidv7-{split}-annotations-human-imagelabels.csv", encoding="utf-8") as f:
+        with open(SRC / f"oidv7-{split}-annotations-human-imagelabels.csv", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if float(r["Confidence"]) >= 0.5:
                     pos[r["ImageID"]] += 1
                     if r["LabelName"] in excl: bad.add(r["ImageID"])
-        with open(M / f"oidv7-{split}-annotations-machine-imagelabels.csv", encoding="utf-8") as f:
+        with open(SRC / f"oidv7-{split}-annotations-machine-imagelabels.csv", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if r["LabelName"] in excl and float(r["Confidence"]) >= MACHINE_CUTOFF:
                     bad.add(r["ImageID"])
 
     meta = {}
     for fn in ("validation-images-with-rotation.csv", "test-images-with-rotation.csv"):
-        with open(M / fn, encoding="utf-8") as f:
+        with open(SRC / fn, encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 meta[r["ImageID"]] = r
 

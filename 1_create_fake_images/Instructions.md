@@ -49,7 +49,7 @@ To walk through the whole flow before the long run, make just one watermarked fa
 | Scripts and these instructions | `df_detect\1_create_fake_images\` | Yes |
 | Prompts and the image log | `df_detect\images\metadata\prompts.csv`, `fakes.csv` | Yes |
 | Fake images | `df_detect\images\fake\` | No (synced by OneDrive) |
-| Captions the prompts come from | `df_detect\images\real\metadata\` | No |
+| Captions the prompts come from | `df_detect\ThesisData\source\` | No |
 
 ## Test run (Dec 10, 2026)
 

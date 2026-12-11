@@ -2,7 +2,7 @@
 unused spares whose captions do not (and whose short side is >= 512 px).
 
 Reads:  metadata/real_images_manifest.csv, metadata/reserve_real_images.csv,
-        metadata/replaced_small_images.csv, real/metadata/*_captions.jsonl
+        metadata/replaced_small_images.csv, ../ThesisData/source/*_captions.jsonl
 Writes: metadata/real_images_manifest.csv (rewritten),
         metadata/replaced_people_captions.csv (removed id, spare id, matched word)
 Standard library only. Reuses jpeg_size and the download URL from finalize_real_images.py.
@@ -14,6 +14,7 @@ from finalize_real_images import URL, MIN_SIDE, jpeg_size
 
 HERE = Path(__file__).parent
 M, REAL = HERE / "metadata", HERE / "real"
+SRC = HERE.resolve().parent / "ThesisData" / "source"
 PEOPLE_WORDS = (" person", " people", " man ", " man,", " man.", " woman", " men ", " women",
                 " boy", " girl", " child", " kid", " lady", " guy", " player", " someone",
                 " human", " face")
@@ -22,7 +23,7 @@ PEOPLE_WORDS = (" person", " people", " man ", " man,", " man.", " woman", " men
 def load_captions():
     caps = {}
     for n in ("open_images_validation_captions.jsonl", "open_images_test_captions.jsonl"):
-        for line in open(REAL / "metadata" / n, encoding="utf-8"):
+        for line in open(SRC / n, encoding="utf-8"):
             r = json.loads(line)
             caps.setdefault(r["image_id"], []).append(r["caption"].lower())
     return caps

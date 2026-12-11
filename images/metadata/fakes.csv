@@ -1,0 +1,2 @@
+fake_id,file,real_ImageID,generator,model_revision,prompt,seed,steps,guidance,width,height,scheduler,decoder,dtype,watermark_bit_acc,sha256,seconds,created_utc
+fake_00000,fake_00000.png,3fdbaf37813d143b,sd21base,4e63672c03103b6c636b8fb4119ba982469b2955,"A photograph: in the center there are fishes, and in the background there is object and some water droplets.",100000,30,7.5,512,512,PNDMScheduler,sd2_decoder.pth,float16,1.0,c81b4cbda060f55fe6907321e600ee7234941792f19184eb5c275e6948982e98,4.49,2026-12-10T23:56:26+00:00

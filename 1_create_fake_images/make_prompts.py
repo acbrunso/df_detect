@@ -1,7 +1,7 @@
 """Make one short Stable Diffusion prompt per real photo.
 
 Source: Open Images Localized Narratives captions (Pont-Tuset et al., ECCV 2020,
-CC BY 4.0) in images/real/metadata. For each real photo in the manifest:
+CC BY 4.0) in ThesisData/source. For each real photo in the manifest:
   1. take its first caption;
   2. remove spoken filler ("In this image I can see", "we can see", ...);
   3. keep whole sentences up to the CLIP limit (75 tokens incl. the prefix);
@@ -91,7 +91,7 @@ def main():
     tok = CLIPTokenizer.from_pretrained(DF / "ThesisData" / "models" / "sd15" / "tokenizer")
     caps = {}
     for n in ("open_images_validation_captions.jsonl", "open_images_test_captions.jsonl"):
-        for line in open(IMAGES / "real" / "metadata" / n, encoding="utf-8"):
+        for line in open(DF / "ThesisData" / "source" / n, encoding="utf-8"):
             r = json.loads(line)
             caps.setdefault(r["image_id"], r["caption"])  # first caption only
     real = [r["ImageID"] for r in csv.DictReader(
