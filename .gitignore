@@ -1,6 +1,7 @@
 # Images (kept on disk and in OneDrive, never in git)
 images/real/
 images/fake/
+images/prepared/
 images/generated/
 images/adapted/
 *.jpg

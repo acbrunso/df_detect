@@ -38,6 +38,7 @@ An image counts as **watermarked** when at least **41 of 48** bits match.
 Other options:
 - `--only fake` or `--only real` checks one kind.
 - `--limit N` checks the first N of each kind.
+- `--prepared` checks the stage 4 JPEGs in `images\prepared` instead, and saves to `images\metadata\watermark_check_prepared.csv`.
 
 ## The results file
 
@@ -54,7 +55,7 @@ Saved to `images\metadata\watermark_check.csv`, one row per image. Each run repl
 
 ## Note
 
-Real photos are read as the JPEG files they are (up to 1,024 pixels). Stage 4 will crop and resize them to 512 by 512. The check can be run again on the prepared images then.
+Real photos are read as the JPEG files they are (up to 1,024 pixels). Stage 4 (`3_prepare_images`) crops them to 512 by 512 and saves everything as JPEG quality 95. Run the check again with `--prepared` after that.
 
 ## Where things go
 

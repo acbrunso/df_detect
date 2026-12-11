@@ -12,7 +12,9 @@ as the files are (JPEG, up to 1,024 pixels); stage 4 may later crop them.
 Run from df_detect:
     .\\ThesisData\\venv\\Scripts\\python.exe .\\2_watermark_check\\check_watermarks.py
 Options: --limit N (only the first N fakes and the first N real photos),
-         --only fake|real, --threshold BITS (default 41), --out FILE.
+         --only fake|real, --threshold BITS (default 41), --out FILE,
+         --prepared (check the stage 4 JPEGs in images/prepared instead; results go
+         to watermark_check_prepared.csv).
 """
 import argparse, csv, sys
 from math import comb
@@ -38,15 +40,23 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--only", choices=["fake", "real"], default=None)
     ap.add_argument("--threshold", type=int, default=41)
-    ap.add_argument("--out", default=str(DF / "images" / "metadata" / "watermark_check.csv"))
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--prepared", action="store_true")
     args = ap.parse_args()
 
     gen = {}
     log = DF / "images" / "metadata" / "fakes.csv"
     if log.exists():
         gen = {r["file"]: r["generator"] for r in csv.DictReader(open(log, encoding="utf-8"))}
-    sets = {"fake": sorted((DF / "images" / "fake").glob("*.png")),
-            "real": sorted((DF / "images" / "real").glob("*.jpg"))}
+    if args.prepared:
+        base, fake_glob = DF / "images" / "prepared", "*.jpg"
+        gen = {k.replace(".png", ".jpg"): v for k, v in gen.items()}
+    else:
+        base, fake_glob = DF / "images", "*.png"
+    name = "watermark_check_prepared.csv" if args.prepared else "watermark_check.csv"
+    args.out = args.out or str(DF / "images" / "metadata" / name)
+    sets = {"fake": sorted((base / "fake").glob(fake_glob)),
+            "real": sorted((base / "real").glob("*.jpg"))}
     todo = []
     for kind, files in sets.items():
         if args.only in (None, kind):
