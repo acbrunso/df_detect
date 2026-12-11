@@ -98,7 +98,7 @@ The attacked images are saved as PNG so the changes are kept exactly. Each keeps
 - **`caught`** holds fakes the detector still called AI when their attack ended (after 10 rounds or an early stop), saved as the attack left them, still within 8/255 and SSIM 0.95.
 - Fakes a detector missed at round 0 are never attacked, so they are in neither folder.
 
-The cross-detector check (H2) sends each detector's `evaded` images to the other two detectors.
+The cross-detector check (H2) sends all of each detector's attacked images, from both `evaded` and `caught`, to the other two detectors. A breakdown on the `evaded` images alone is reported as exploratory.
 
 **`attack_rounds.csv`**, one row per detector, trial and round (round 0 is the baseline):
 
