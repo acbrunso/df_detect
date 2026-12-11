@@ -3,13 +3,13 @@
 Reads images/prepared (from 3_prepare_test_images) and images/metadata/trials.csv,
 runs each image through AEROBLADE, Corvi23 (latent) and Stable Signature, and saves
 one row per image to images/metadata/detector_scores.csv. Raw scores only; the
-decision thresholds are set later, at the baseline (round 0). See detectors.py for
-what each score means.
+decision thresholds are set later, at the baseline (round 0). See
+4_detection_step\\detectors.py for what each score means.
 
 Resumable: images already scored are skipped.
 
 Run from df_detect:
-    .\\ThesisData\\venv\\Scripts\\python.exe .\\4_detection_step\\score_images.py
+    .\\ThesisData\\venv\\Scripts\\python.exe .\\5_scoring_step\\score_images.py
 Options: --limit N (only the first N prepared fakes, starting at fake_00000, and each
          one's own real photo; always the same images).
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image
 from tqdm import tqdm
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "4_detection_step"))
 from detectors import ALL, DF  # noqa: E402
 
 IMG, META = DF / "images", DF / "images" / "metadata"
