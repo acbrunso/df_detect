@@ -8,7 +8,7 @@ Status key: **Ready** means the script exists and has been tested. **To build** 
 |---|---|---|---|
 | 1 | Make prompts | One short prompt per real photo, from its caption | **Ready** (`1_create_fake_images\make_prompts.py`) |
 | 2 | Generate fakes | Watermarked images from SD 1.5 and SD 2.1 base | **Ready** (`1_create_fake_images\generate_fakes.py`, use `--limit 1` to test) |
-| 3 | Watermark check | Each fake's watermark score is already logged in `fakes.csv`. Still to add: the same check on real photos, to confirm they do not falsely show a watermark | **To build** |
+| 3 | Watermark check | Read the watermark from every fake and real photo. Fakes should be flagged (41 or more of 48 bits), real photos should not | **Ready** (`2_watermark_check\check_watermarks.py`, use `--limit 1` to test) |
 | 4 | Prepare test images | Crop and resize real photos to 512 by 512 and save them as PNG, like the fakes. Then split everything into 10 trials of 500 real plus 500 fake | **To build**. **Decision:** image preparation (plan section 5.4). **Note:** real photos are recompressed JPEGs and fakes are PNGs, so both must go through the same steps, or a detector may learn the file format instead of AI traces |
 | 5 | Detector wrappers | One small script per detector that takes an image and returns a score: AEROBLADE (reconstruction error), Corvi23 (AI probability), Stable Signature (bit accuracy) | **To build**. **Decision:** which Corvi23 model (latent recommended) |
 | 6 | Baseline (round 0) | Score every image with each detector, set each decision threshold, and confirm accuracy is at least 70 percent | **To build**. **Decision:** how AEROBLADE's threshold is set (plan section 5.2) |
