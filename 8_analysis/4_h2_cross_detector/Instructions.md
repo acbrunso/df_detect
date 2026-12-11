@@ -4,7 +4,7 @@ This part decides H2: does an attack aimed at one detector type also fool the ot
 
 | Script | What it does |
 |---|---|
-| `h2_mcnemar.py` | Applies the Holm adjustment across the six source and target pairs and marks where the attack carried over |
+| `h2_mcnemar.py` | Applies the Holm adjustment across the six source and target pairs, marks where the attack carried over, and draws the H2 heatmap |
 
 **Before this part:** run `7_cross_detector`. This part reads `images\metadata\cross_results.csv`.
 
@@ -17,6 +17,15 @@ This part decides H2: does an attack aimed at one detector type also fool the ot
 - **The attack carried over** to a target when its Holm-adjusted p-value is below 0.05 and more fakes switched from caught to missed than the other way.
 - **The breakdown on successful evasions only** is adjusted the same way and reported alongside. It is exploratory and is not used to decide H2.
 
+## The H2 heatmap
+
+`h2_heatmap.png` is the one picture of H2. It is a 3 by 3 grid:
+- **Rows** are the detector the attack was aimed at (the source). **Columns** are the detector checking the attacked fakes (the target).
+- **Each cell** shows the target's accuracy loss in percentage points, the median across trials, with the range between trials below it. These are the same numbers as Table 7.
+- **Color:** red means the target lost accuracy, and the darker the red, the bigger the loss. Blue would mean it gained accuracy. White is no change.
+- **The diagonal** is grey and marked "Same detector", because a detector is not checked against its own attack.
+- **`*`** marks a pair where the attack carried over (McNemar test, Holm-adjusted, as above).
+
 ## Steps
 
 1. Open PowerShell in `df_detect` (in File Explorer, type `powershell` in the address bar and press Enter).
@@ -24,9 +33,11 @@ This part decides H2: does an attack aimed at one detector type also fool the ot
    ```powershell
    .\ThesisData\venv\Scripts\python.exe .\8_analysis\4_h2_cross_detector\h2_mcnemar.py
    ```
-3. Check the printed lines: one per pair, with the accuracy loss, the switches each way, the Holm-adjusted p-value, and "(carried over)" where it applies.
+3. Check the printed lines: one per pair, with the accuracy loss, the switches each way, the Holm-adjusted p-value, and "(carried over)" where it applies. Then open `h2_heatmap.png`.
 
 ## What it creates (in `8_analysis\results\4_h2_cross_detector`)
+
+**`h2_heatmap.png`**: the H2 heatmap described above, at print resolution (200 dpi).
 
 **`h2_mcnemar_holm.csv`**, one row per pair and subset:
 

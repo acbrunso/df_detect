@@ -13,7 +13,7 @@ Each part has its own folder with a script and its own Instructions.md. Run them
 | `1_half_life` | Detection half-life for each detector and trial, the rounds to 90, 80, 70 and 60 percent and to chance, and the log-rank test of H1 | Main measure; figure 6; log-rank test |
 | `2_decay_profiles` | Charts of accuracy by round, and of recall and specificity by round | Figures 3 and 6 |
 | `3_outcomes` | Which of the three outcomes each detector and trial ended in | Figure 7 |
-| `4_h2_cross_detector` | The six McNemar tests of H2, adjusted together with the Holm method | McNemar test |
+| `4_h2_cross_detector` | The six McNemar tests of H2, adjusted together with the Holm method, and a heatmap of the cross-detector accuracy loss | McNemar test; Table 7 as a picture |
 | `5_tables` | Tables 6 and 7, and one summary file with every number and test result | Tables 6 and 7 |
 | `6_image_strips` | Example figures: the original fake, the same fake after its successful evasion, and the brightened difference | Shows the image quality limit (SSIM) at work |
 
