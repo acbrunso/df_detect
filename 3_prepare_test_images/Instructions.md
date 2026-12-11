@@ -15,11 +15,11 @@ The original images in `images\real` and `images\fake` are never changed.
 ## Steps
 
 1. **Open PowerShell in `df_detect`.** In File Explorer, go to `Thesis\Testing\df_detect`, click in the address bar, type `powershell` and press Enter.
-2. **Try it with one real photo and one fake:**
+2. **Try it with one fake and its own real photo:**
    ```powershell
    .\ThesisData\venv\Scripts\python.exe .\3_prepare_test_images\prepare_images.py --limit 1
    ```
-   It takes a few seconds.
+   It takes a few seconds. `--limit 1` always picks `fake_00000` and the real photo its caption came from. Running it again prepares nothing new, and says so. The last two lines count everything in the prepared folders, not just this run.
 3. **Check that the watermark survived the JPEG step:**
    ```powershell
    .\ThesisData\venv\Scripts\python.exe .\2_watermark_check\check_watermarks.py --prepared
@@ -68,5 +68,5 @@ The original images in `images\real` and `images\fake` are never changed.
 
 The script was run with `--limit 1`:
 - **Trials:** all 10,000 images were assigned, with no repeats. Every trial has 500 real, 250 SD 1.5 and 250 SD 2.1 base. `fake_00000` and its real photo (`3fdbaf37813d143b`) are both in trial 5.
-- **Images:** prepared one real photo (`0035a5f752a459e1`, 1,024 by 768, now 512 by 512) and `fake_00000`.
-- **Watermark after JPEG 95:** the fake matched 46 of 48 bits, down from 48 before. It is still well above the 41-bit cutoff and still flagged. The real photo matched 25 of 48 (chance) and was not flagged. The full run will show whether any fakes drop below the cutoff.
+- **Images:** prepared `fake_00000` and its own real photo (`3fdbaf37813d143b`, now 512 by 512). A second run with `--limit 1` prepared nothing new.
+- **Watermark after JPEG 95:** the fake matched 46 of 48 bits, down from 48 before. It is still well above the 41-bit cutoff and still flagged. The real photo matched 23 of 48 (chance) and was not flagged. The full run will show whether any fakes drop below the cutoff.

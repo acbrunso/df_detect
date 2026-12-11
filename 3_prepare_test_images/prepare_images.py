@@ -17,7 +17,8 @@ Resumable: images already prepared are skipped. Images not made yet are skipped.
 
 Run from df_detect:
     .\\ThesisData\\venv\\Scripts\\python.exe .\\3_prepare_test_images\\prepare_images.py
-Options: --limit N (prepare only the first N real photos and N fakes not yet done).
+Options: --limit N (only the first N fakes made, starting at fake_00000, and each
+         one's own real photo; always the same images, so a second run skips them).
 """
 import argparse, csv, hashlib, random
 from pathlib import Path
@@ -81,20 +82,29 @@ def main():
     done = set()
     if log.exists():
         done = {r["file"] for r in csv.DictReader(open(log, encoding="utf-8"))}
-    todo = {"real": [], "fake": []}
-    for r in plan:
-        src = IMG / r["kind"] / (f"{r['id']}.jpg" if r["kind"] == "real" else f"{r['id']}.png")
+    def src_of(r):
+        return IMG / r["kind"] / (f"{r['id']}.jpg" if r["kind"] == "real" else f"{r['id']}.png")
+
+    chosen = [r for r in plan if src_of(r).exists()]
+    if args.limit:
+        # The first N fakes made (fake_00000 first) and each one's own real photo.
+        by_id = {r["id"]: r for r in plan}
+        fakes = sorted((r for r in chosen if r["kind"] == "fake"), key=lambda r: r["id"])[:args.limit]
+        chosen = [by_id[f["pair"]] for f in fakes] + fakes
+    jobs, skipped = [], 0
+    for r in chosen:
         name = f"{r['id']}.jpg"
-        if src.exists() and not (name in done and (OUT / r["kind"] / name).exists()):
-            todo[r["kind"]].append((r, src, name))
-    for k in todo:
-        todo[k] = todo[k][:args.limit]
-    jobs = todo["real"] + todo["fake"]
-    print(f"to prepare now: {len(todo['real'])} real, {len(todo['fake'])} fake")
+        if name in done and (OUT / r["kind"] / name).exists():
+            skipped += 1
+        else:
+            jobs.append((r, src_of(r), name))
+    n_real = sum(r["kind"] == "real" for r, _, _ in jobs)
+    print(f"this run: {n_real} real and {len(jobs) - n_real} fake to prepare "
+          f"({skipped} already prepared, skipped)")
     if not jobs:
         return
 
-    for k in todo:
+    for k in ("real", "fake"):
         (OUT / k).mkdir(parents=True, exist_ok=True)
     new_log = not log.exists()
     with open(log, "a", newline="", encoding="utf-8") as f:
@@ -112,7 +122,7 @@ def main():
 
     rows = list(csv.DictReader(open(log, encoding="utf-8")))
     for k in ("real", "fake"):
-        print(f"prepared {k}: {sum(r['kind'] == k for r in rows)} in {OUT / k}")
+        print(f"folder total, {k}: {sum(r['kind'] == k for r in rows)} prepared in {OUT / k}")
 
 
 if __name__ == "__main__":
