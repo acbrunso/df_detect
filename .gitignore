@@ -10,6 +10,8 @@ images/adapted/
 *.jpeg
 *.png
 *.webp
+# analysis charts are kept in GitHub
+!8_analysis/results/**/*.png
 
 # Google source files (labels, image lists, captions) live in ThesisData/source (ignored below)
 
