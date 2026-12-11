@@ -89,10 +89,16 @@ Fakes that become successful evasions drop out, so real runs will be shorter. `-
 | Script and these instructions | `df_detect\6_square_attack\` | Yes |
 | Results per round | `images\metadata\attack_rounds.csv` | Yes |
 | Results per fake | `images\metadata\attack_images.csv` | Yes |
-| Final attacked images (PNG, lossless) | `images\adversarial\<detector>\` | No (synced by OneDrive) |
+| Successful evasions (PNG, lossless) | `images\adversarial\<detector>\evaded\` | No (synced by OneDrive) |
+| Fakes still caught when the attack ended (PNG) | `images\adversarial\<detector>\caught\` | No (synced by OneDrive) |
 | Saved progress for resuming | `images\attack_state\` | No |
 
-The final attacked images are saved as PNG so the changes are kept exactly. The cross-detector check (H2) uses them later.
+The attacked images are saved as PNG so the changes are kept exactly. Each keeps its original name (for example `fake_00000.png`), so it matches the results files and the original fake.
+- **`evaded`** holds every successful evasion, saved at the moment the detector first called it real.
+- **`caught`** holds fakes the detector still called AI when their attack ended (after 10 rounds or an early stop), saved as the attack left them, still within 8/255 and SSIM 0.95.
+- Fakes a detector missed at round 0 are never attacked, so they are in neither folder.
+
+The cross-detector check (H2) sends each detector's `evaded` images to the other two detectors.
 
 **`attack_rounds.csv`**, one row per detector, trial and round (round 0 is the baseline):
 
@@ -133,3 +139,4 @@ The final attacked images are saved as PNG so the changes are kept exactly. The 
 - The final images stayed within 8/255 per pixel, with SSIM between 0.950 and 0.965.
 - The stripe start broke the SSIM limit for this image, so all three attacks started from the original.
 - Against Stable Signature, the SSIM limit rejected most tries in the last rounds. At 8/255, the SSIM limit is tighter than the pixel limit.
+- Images: `corvi23\evaded\fake_00000.png`, `aeroblade\caught\fake_00000.png` and `stablesig\caught\fake_00000.png`. A side-by-side of the Corvi23 evasion is in `images\figures`.

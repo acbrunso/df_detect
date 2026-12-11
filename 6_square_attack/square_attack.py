@@ -15,7 +15,10 @@ Settings (fixed for all three detectors):
     early stop   a detector's trial stops once its accuracy falls below 50 percent
 
 Which images: only the fakes a detector caught at round 0 (baseline_flags.csv). A fake
-counts as a "successful evasion" once the detector no longer calls it AI; it then drops out and is saved.
+counts as a "successful evasion" once the detector no longer calls it AI; it then drops out
+and is saved to images/adversarial/<detector>/evaded at that moment. Fakes still caught when
+the attack ends are saved, as the attack left them, to images/adversarial/<detector>/caught.
+Fakes a detector missed at round 0 are never attacked and are in neither folder.
 Real photos are never changed, so the false alarm rate stays at its round 0 value.
 
 The quantity minimized for each detector (the "margin"; above 0 = still caught):
@@ -217,7 +220,7 @@ def attack_one(key, trial, fakes, reals_tn, n_real, scorer, scores0, args, log_r
         newly = (margin <= 0) & (evaded_round == 0)
         evaded_round[newly] = rnd
         for i in newly.nonzero().flatten().tolist():
-            save_png(x_best[i], ADV / key / f"{fakes[i]}.png")
+            save_png(x_best[i], ADV / key / "evaded" / f"{fakes[i]}.png")
         still = int((margin > 0).sum())
         d, fa, acc = acc_of(still)
         secs = time.time() - t0 + (meta.pop("init_seconds", 0) if rnd == 1 else 0)
@@ -233,7 +236,7 @@ def attack_one(key, trial, fakes, reals_tn, n_real, scorer, scores0, args, log_r
         meta["stopped_early"] = bool(acc < STOP_ACC and still > 0 and rnd < ROUNDS)
         if done:
             for i in (margin > 0).nonzero().flatten().tolist():   # final versions of the rest
-                save_png(x_best[i], ADV / key / f"{fakes[i]}.png")
+                save_png(x_best[i], ADV / key / "caught" / f"{fakes[i]}.png")
             meta["finished"] = True
         meta["images"] = [{"fake": f, "round_evaded": int(br) or "", "tries_used": int(q),
                            "final_margin": round(float(m), 6), "ssim": round(float(s), 4),
