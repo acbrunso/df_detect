@@ -57,8 +57,6 @@ def main():
             w, h = jpeg_size(p)
             wr.writerow({**r, "Width": w, "Height": h, "Bytes": p.stat().st_size,
                          "SHA256": hashlib.sha256(p.read_bytes()).hexdigest()})
-    with open(M / "replaced_small_images.csv", "w", newline="", encoding="utf-8") as f:
-        wr = csv.writer(f); wr.writerow(["removed_ImageID", "spare_ImageID"]); wr.writerows(replaced)
     print(f"final {len(final)} images; replaced {len(replaced)} under {MIN_SIDE}px; "
           f"files in folder: {len(list(REAL.glob('*.jpg')))}")
 

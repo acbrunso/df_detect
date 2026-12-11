@@ -2,9 +2,8 @@
 unused spares whose captions do not (and whose short side is >= 512 px).
 
 Reads:  metadata/real_images_manifest.csv, metadata/reserve_real_images.csv,
-        metadata/replaced_small_images.csv, ../ThesisData/source/*_captions.jsonl
-Writes: metadata/real_images_manifest.csv (rewritten),
-        metadata/replaced_people_captions.csv (removed id, spare id, matched word)
+        ../ThesisData/source/*_captions.jsonl
+Writes: metadata/real_images_manifest.csv (rewritten); prints the number swapped.
 Standard library only. Reuses jpeg_size and the download URL from finalize_real_images.py.
 """
 import csv, hashlib, json, urllib.request
@@ -43,7 +42,6 @@ def main():
     cols = list(manifest[0].keys())
     reserve = {r["ImageID"]: r for r in csv.DictReader(open(M / "reserve_real_images.csv", encoding="utf-8"))}
     used = {r["ImageID"] for r in manifest}
-    used |= {r["removed_ImageID"] for r in csv.DictReader(open(M / "replaced_small_images.csv", encoding="utf-8"))}
     spares = iter([i for i in reserve if i not in used and i in caps and not people_word(caps, i)])
 
     out, swaps = [], []
@@ -67,8 +65,6 @@ def main():
 
     with open(M / "real_images_manifest.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore"); wr.writeheader(); wr.writerows(out)
-    with open(M / "replaced_people_captions.csv", "w", newline="", encoding="utf-8") as f:
-        wr = csv.writer(f); wr.writerow(["removed_ImageID", "spare_ImageID", "matched_word"]); wr.writerows(swaps)
     left = [i for i in out if people_word(caps, i["ImageID"])]
     print(f"swapped {len(swaps)}; manifest {len(out)}; files {len(list(REAL.glob('*.jpg')))}; "
           f"people captions left {len(left)}")
