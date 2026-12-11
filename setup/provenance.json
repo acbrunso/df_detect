@@ -47,16 +47,6 @@
         "vae/diffusion_pytorch_model.fp16.safetensors": "3e4c08995484ee61270175e9e7a072b66a6e4eeb5f0c266667fe1f45b90daf9a",
         "vae/diffusion_pytorch_model.safetensors": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815"
       }
-    },
-    "lpips_vgg16": {
-      "source": "https://download.pytorch.org/models/vgg16-397923af.pth",
-      "license": "torchvision ImageNet weights (BSD-3-Clause, torchvision)",
-      "used_by": "AEROBLADE (LPIPS VGG distance)",
-      "path": "ThesisData/models/torch/hub/checkpoints/vgg16-397923af.pth",
-      "downloaded_utc": "2026-12-11",
-      "sha256": {
-        "vgg16-397923af.pth": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0"
-      }
     }
   },
   "files": {
@@ -92,6 +82,13 @@
       "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\testing\\df_detect\\ThesisData\\models\\corvi23\\weights\\Grag2021_progan\\model_epoch_best.pth",
       "bytes": 282549121,
       "sha256": "25ac8e1614fc3e6ab4a3325948b758e4be6273e713ada71f53d46d9b64070f81"
+    },
+    "lpips_vgg16/vgg16-397923af.pth": {
+      "source": "https://download.pytorch.org/models/vgg16-397923af.pth",
+      "license": "torchvision ImageNet weights (BSD-3-Clause, torchvision)",
+      "used_by": "AEROBLADE (LPIPS VGG distance)",
+      "path": "C:\\Users\\bruns\\OneDrive\\Desktop\\CGSC\\Thesis\\Testing\\df_detect\\ThesisData\\models\\torch\\hub\\checkpoints\\vgg16-397923af.pth",
+      "sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0"
     }
   },
   "code": {
