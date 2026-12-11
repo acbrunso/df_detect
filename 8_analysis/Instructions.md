@@ -1,12 +1,12 @@
 # Step 8: The Analysis
 
-This step turns the results files from the earlier steps into the Phase 1 findings: the half-life of each detector, its decay profile, its outcome, the tests of H1 and H2, and Tables 6 and 7 for Chapter 4. It only reads CSV files. It runs no detectors and does not use the GPU, and it finishes in seconds.
+This step turns the results files and attacked images from the earlier steps into the Phase 1 findings: the half-life of each detector, its decay profile, its outcome, the tests of H1 and H2, and Tables 6 and 7 for Chapter 4. It only reads CSV files. It runs no detectors and does not use the GPU, and it finishes in seconds.
 
 **Before this step:** run `5_baseline`, `6_square_attack` and `7_cross_detector`. The analysis reads these files in `images\metadata`: `attack_rounds.csv`, `baseline_round0.csv` and `cross_results.csv`.
 
-## The five parts
+## The six parts
 
-Each part has its own folder with a script and its own Instructions.md. Run them in this order, because part 5 uses the results of parts 1, 3 and 4.
+Each part has its own folder with a script and its own Instructions.md. Run them in this order, because part 5 uses the results of parts 1, 3 and 4. Part 6 only draws figures and can run at any time after the attack.
 
 | Folder | What it does | Chapter 3 |
 |---|---|---|
@@ -15,13 +15,14 @@ Each part has its own folder with a script and its own Instructions.md. Run them
 | `3_outcomes` | Which of the three outcomes each detector and trial ended in | Figure 7 |
 | `4_h2_cross_detector` | The six McNemar tests of H2, adjusted together with the Holm method | McNemar test |
 | `5_tables` | Tables 6 and 7, and one summary file with every number and test result | Tables 6 and 7 |
+| `6_image_strips` | Example figures: the original fake, the same fake after its successful evasion, and the brightened difference | Shows the image quality limit (SSIM) at work |
 
 `common.py` holds the pieces the parts share (file locations, the detector types, and how a crossing round is read). It is not run on its own.
 
 ## Steps
 
 1. **Open PowerShell in `df_detect`.** In File Explorer, go to `Thesis\Testing\df_detect`, click in the address bar, type `powershell` and press Enter.
-2. **Run all five parts in order:**
+2. **Run all six parts in order:**
    ```powershell
    .\ThesisData\venv\Scripts\python.exe .\8_analysis\run_all.py
    ```
