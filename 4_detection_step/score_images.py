@@ -1,0 +1,85 @@
+"""Stage 5: score the prepared test images with all three detectors.
+
+Reads images/prepared (from 3_prepare_test_images) and images/metadata/trials.csv,
+runs each image through AEROBLADE, Corvi23 (latent) and Stable Signature, and saves
+one row per image to images/metadata/detector_scores.csv. Raw scores only; the
+decision thresholds are set later, at the baseline (round 0). See detectors.py for
+what each score means.
+
+Resumable: images already scored are skipped.
+
+Run from df_detect:
+    .\\ThesisData\\venv\\Scripts\\python.exe .\\4_detection_step\\score_images.py
+Options: --limit N (only the first N prepared fakes, starting at fake_00000, and each
+         one's own real photo; always the same images).
+"""
+import argparse, csv, sys, time
+from pathlib import Path
+
+from PIL import Image
+from tqdm import tqdm
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from detectors import ALL, DF  # noqa: E402
+
+IMG, META = DF / "images", DF / "images" / "metadata"
+PREP = IMG / "prepared"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=None)
+    args = ap.parse_args()
+
+    plan = list(csv.DictReader(open(META / "trials.csv", encoding="utf-8")))
+    have = [r for r in plan if (PREP / r["kind"] / f"{r['id']}.jpg").exists()]
+    if args.limit:
+        by_id = {r["id"]: r for r in plan}
+        fakes = sorted((r for r in have if r["kind"] == "fake"), key=lambda r: r["id"])[:args.limit]
+        have = [by_id[f["pair"]] for f in fakes if (PREP / "real" / f"{f['pair']}.jpg").exists()] + fakes
+
+    out = META / "detector_scores.csv"
+    done = set()
+    if out.exists():
+        done = {r["file"] for r in csv.DictReader(open(out, encoding="utf-8"))}
+    todo = [r for r in have if f"{r['id']}.jpg" not in done]
+    print(f"this run: {len(todo)} images to score ({len(have) - len(todo)} already scored, skipped)")
+    if not todo:
+        return
+
+    dets = []
+    for cls in ALL:
+        t0 = time.time()
+        dets.append(cls())
+        print(f"loaded {cls.name} ({time.time() - t0:.0f} s)")
+
+    fields = ["file", "kind", "trial", "generator"] + [d.column for d in dets]
+    new = not out.exists()
+    with open(out, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        if new:
+            w.writeheader()
+        for r in tqdm(todo, unit="img"):
+            name = f"{r['id']}.jpg"
+            img = Image.open(PREP / r["kind"] / name)
+            row = {"file": name, "kind": r["kind"], "trial": r["trial"], "generator": r["generator"]}
+            for d in dets:
+                row[d.column] = round(d.score(img), 6)
+            w.writerow(row)
+            f.flush()
+
+    rows = list(csv.DictReader(open(out, encoding="utf-8")))
+    print(f"saved {out}")
+    for kind in ("real", "fake"):
+        k = [x for x in rows if x["kind"] == kind]
+        if not k:
+            continue
+        parts = []
+        for d in dets:
+            v = sorted(float(x[d.column]) for x in k)
+            parts.append(f"{d.column} median {v[len(v) // 2]:.4g}")
+        print(f"folder total, {kind}: {len(k)} scored; " + ", ".join(parts))
+
+
+if __name__ == "__main__":
+    main()
