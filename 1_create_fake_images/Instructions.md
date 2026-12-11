@@ -9,7 +9,6 @@ The scripts live in this folder (`df_detect\1_create_fake_images`) and are run f
 | `make_prompts.py` | Turns each real photo's caption into one short prompt, and assigns a generator and a seed |
 | `generate_fakes.py` | Makes the images, logs each one, and checks its watermark |
 | `wm_pipeline.py` | Shared helper that loads SD with the watermarked decoder (not run directly) |
-| `try_one_image.py` | Makes one plain test image (no watermark) |
 
 ## Steps
 
