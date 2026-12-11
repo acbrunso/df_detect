@@ -16,7 +16,7 @@
 Resumable: images already prepared are skipped. Images not made yet are skipped.
 
 Run from df_detect:
-    .\\ThesisData\\venv\\Scripts\\python.exe .\\3_prepare_images\\prepare_images.py
+    .\\ThesisData\\venv\\Scripts\\python.exe .\\3_prepare_test_images\\prepare_images.py
 Options: --limit N (prepare only the first N real photos and N fakes not yet done).
 """
 import argparse, csv, hashlib, random

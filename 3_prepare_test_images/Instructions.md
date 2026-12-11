@@ -17,7 +17,7 @@ The original images in `images\real` and `images\fake` are never changed.
 1. **Open PowerShell in `df_detect`.** In File Explorer, go to `Thesis\Testing\df_detect`, click in the address bar, type `powershell` and press Enter.
 2. **Try it with one real photo and one fake:**
    ```powershell
-   .\ThesisData\venv\Scripts\python.exe .\3_prepare_images\prepare_images.py --limit 1
+   .\ThesisData\venv\Scripts\python.exe .\3_prepare_test_images\prepare_images.py --limit 1
    ```
    It takes a few seconds.
 3. **Check that the watermark survived the JPEG step:**
@@ -27,7 +27,7 @@ The original images in `images\real` and `images\fake` are never changed.
    The fake should still be flagged, and the real photo should not.
 4. **Run it on everything** (after all 5,000 fakes are made):
    ```powershell
-   .\ThesisData\venv\Scripts\python.exe .\3_prepare_images\prepare_images.py
+   .\ThesisData\venv\Scripts\python.exe .\3_prepare_test_images\prepare_images.py
    ```
    It should take a few minutes. If it stops, run it again; it skips images already done. Then repeat step 3 on the full set.
 5. **Report the last lines it prints to Claude.** They give the number of prepared real and fake images (5,000 each when complete).

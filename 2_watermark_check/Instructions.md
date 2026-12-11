@@ -55,7 +55,7 @@ Saved to `images\metadata\watermark_check.csv`, one row per image. Each run repl
 
 ## Note
 
-Real photos are read as the JPEG files they are (up to 1,024 pixels). Stage 4 (`3_prepare_images`) crops them to 512 by 512 and saves everything as JPEG quality 95. Run the check again with `--prepared` after that.
+Real photos are read as the JPEG files they are (up to 1,024 pixels). Stage 4 (`3_prepare_test_images`) crops them to 512 by 512 and saves everything as JPEG quality 95. Run the check again with `--prepared` after that.
 
 ## Where things go
 
