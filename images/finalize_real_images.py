@@ -30,7 +30,7 @@ def jpeg_size(path):
 
 
 def main():
-    sel = list(csv.DictReader(open(M / "selected_real_images.csv", encoding="utf-8")))
+    sel = list(csv.DictReader(open(M / "real_images_manifest.csv", encoding="utf-8")))
     res = list(csv.DictReader(open(M / "reserve_real_images.csv", encoding="utf-8")))
     final, replaced = [], []
     spares = iter(res)

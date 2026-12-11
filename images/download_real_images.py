@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 HERE = Path(__file__).parent
-LIST = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "metadata" / "selected_real_images.csv"
+LIST = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "metadata" / "real_images_manifest.csv"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "real"
 URL = "https://open-images-dataset.s3.amazonaws.com/{split}/{id}.jpg"
 
@@ -39,18 +39,19 @@ def fetch(row):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     rows = list(csv.DictReader(open(LIST, encoding="utf-8")))
-    log = HERE / "metadata" / "download_log.csv"
-    counts, done = {}, 0
-    with ThreadPoolExecutor(16) as ex, open(log, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f); w.writerow(["ImageID", "status", "error"])
+    counts, done, failed = {}, 0, []
+    with ThreadPoolExecutor(16) as ex:
         for fut in as_completed([ex.submit(fetch, r) for r in rows]):
             iid, status, err = fut.result()
-            w.writerow([iid, status, err])
+            if status == "failed":
+                failed.append((iid, err))
             counts[status] = counts.get(status, 0) + 1
             done += 1
             if done % 500 == 0:
                 print(f"{done}/{len(rows)} {counts}", flush=True)
     print("finished", counts)
+    for iid, err in failed:
+        print("failed:", iid, err)
 
 
 if __name__ == "__main__":

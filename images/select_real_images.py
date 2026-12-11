@@ -9,8 +9,9 @@ Rules:
 
 Inputs (Google source files, in ../ThesisData/source/): class descriptions, human and
 machine image labels, and image lists with license for the validation and test sets.
-Outputs (in metadata/): selected_real_images.csv, reserve_real_images.csv,
-                        downloader_list.txt, excluded_classes.csv
+Outputs (in metadata/): real_images_manifest.csv (initial pick; download and finalize
+                        then fill in sizes and hashes), reserve_real_images.csv, excluded_classes.csv
+Re-running this script overwrites the manifest with the original pick (any later swaps are lost).
 Standard library only.
 """
 import csv, random, sys
@@ -91,13 +92,11 @@ def main():
     sel, res = pick[:N], pick[N:]
     cols = ["ImageID", "Subset", "License", "Author", "AuthorProfileURL",
             "OriginalLandingURL", "Title", "OriginalMD5"]
-    for name, ids in (("selected_real_images.csv", sel), ("reserve_real_images.csv", res)):
+    for name, ids in (("real_images_manifest.csv", sel), ("reserve_real_images.csv", res)):
         with open(M / name, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
             w.writeheader()
             for i in ids: w.writerow(meta[i])
-    with open(M / "downloader_list.txt", "w", encoding="utf-8") as f:
-        for i in sel: f.write(f"{meta[i]['Subset']}/{i}\n")
     print(f"wrote {len(sel)} selected and {len(res)} reserve images")
 
 
