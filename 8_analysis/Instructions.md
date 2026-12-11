@@ -1,6 +1,6 @@
 # Step 8: The Analysis
 
-This step turns the results files and attacked images from the earlier steps into the Phase 1 findings: the half-life of each detector, its decay profile, its outcome, the tests of H1 and H2, and Tables 6 and 7 for Chapter 4. It only reads CSV files. It runs no detectors and does not use the GPU, and it finishes in seconds.
+This step turns the results files and attacked images from the earlier steps into the Phase 1 findings: the half-life of each detector, its decay profile, its outcome, the tests of H1 and H2, and Tables 6 and 7 for Chapter 4. It only reads files the earlier steps saved. It runs no detectors and does not use the GPU, and it finishes in seconds.
 
 **Before this step:** run `5_baseline`, `6_square_attack` and `7_cross_detector`. The analysis reads these files in `images\metadata`: `attack_rounds.csv`, `baseline_round0.csv` and `cross_results.csv`.
 
