@@ -37,6 +37,10 @@ def main():
         by_id = {r["id"]: r for r in plan}
         fakes = sorted((r for r in have if r["kind"] == "fake"), key=lambda r: r["id"])[:args.limit]
         have = [by_id[f["pair"]] for f in fakes if (PREP / "real" / f"{f['pair']}.jpg").exists()] + fakes
+    if not have:
+        print(f"No prepared images found in {PREP}. Run 3_prepare_test_images first, for example:\n"
+              "    .\\ThesisData\\venv\\Scripts\\python.exe .\\3_prepare_test_images\\prepare_images.py --limit 1")
+        return
 
     out = META / "detector_scores.csv"
     done = set()
