@@ -2,6 +2,8 @@
 images/real/
 images/fake/
 images/prepared/
+images/adversarial/
+images/attack_state/
 images/generated/
 images/adapted/
 *.jpg
