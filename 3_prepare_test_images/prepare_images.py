@@ -69,6 +69,7 @@ def prepare(src):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
     args = ap.parse_args()
 
     plan = assign_trials()
@@ -86,10 +87,12 @@ def main():
         return IMG / r["kind"] / (f"{r['id']}.jpg" if r["kind"] == "real" else f"{r['id']}.png")
 
     chosen = [r for r in plan if src_of(r).exists()]
-    if args.limit:
-        # The first N fakes made (fake_00000 first) and each one's own real photo.
+    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
+    if args.limit or wanted:
+        # The first N fakes made (fake_00000 first), or the fakes named, and each one's own real photo.
         by_id = {r["id"]: r for r in plan}
-        fakes = sorted((r for r in chosen if r["kind"] == "fake"), key=lambda r: r["id"])[:args.limit]
+        fakes = sorted((r for r in chosen if r["kind"] == "fake" and (not wanted or r["id"] in wanted)),
+                       key=lambda r: r["id"])[:args.limit]
         chosen = [by_id[f["pair"]] for f in fakes] + fakes
     jobs, skipped = [], 0
     for r in chosen:

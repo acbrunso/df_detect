@@ -29,13 +29,16 @@ PREP = IMG / "prepared"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
     args = ap.parse_args()
 
     plan = list(csv.DictReader(open(META / "trials.csv", encoding="utf-8")))
     have = [r for r in plan if (PREP / r["kind"] / f"{r['id']}.jpg").exists()]
-    if args.limit:
+    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
+    if args.limit or wanted:
         by_id = {r["id"]: r for r in plan}
-        fakes = sorted((r for r in have if r["kind"] == "fake"), key=lambda r: r["id"])[:args.limit]
+        fakes = sorted((r for r in have if r["kind"] == "fake" and (not wanted or r["id"] in wanted)),
+                       key=lambda r: r["id"])[:args.limit]
         have = [by_id[f["pair"]] for f in fakes if (PREP / "real" / f"{f['pair']}.jpg").exists()] + fakes
     if not have:
         print(f"No prepared images found in {PREP}. Run 3_prepare_test_images first, for example:\n"

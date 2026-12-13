@@ -31,6 +31,7 @@ FIELDS = ["fake_id", "file", "real_ImageID", "generator", "model_revision", "pro
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
     ap.add_argument("--generator", choices=["sd15", "sd21base"], default=None)
     ap.add_argument("--out", default=str(DF / "images" / "fake"))
     ap.add_argument("--log", default=str(DF / "images" / "metadata" / "fakes.csv"))
@@ -45,6 +46,9 @@ def main():
                 if (out / r["file"]).exists()}
     todo = [r for r in prompts if r["fake_id"] not in done
             and (args.generator is None or r["generator"] == args.generator)]
+    if args.fakes:
+        wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
+        todo = [r for r in todo if r["fake_id"] in wanted]
     if args.limit:
         todo = todo[:args.limit]
     print(f"{len(prompts)} prompts, {len(done)} already made, {len(todo)} to make now")

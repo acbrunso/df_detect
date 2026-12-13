@@ -74,3 +74,11 @@ The pair `fake_00000` (SD 2.1 base) and its real photo `3fdbaf37813d143b` (trial
 | Fake | 0.030 | 8.3 | 46 |
 
 Speed per image: AEROBLADE 0.62 seconds, Corvi23 0.09 seconds, Stable Signature 0.02 seconds.
+
+## Running chosen fakes
+
+To run only particular fakes instead of the first ones, name them with `--fakes` (comma-separated, no spaces). Each fake's own real photo is included where the step uses real photos. For example:
+```powershell
+.\ThesisData\venv\Scripts\python.exe .\4_detection_step\score_images.py --fakes fake_03349,fake_03949
+```
+Use the same list in every step, in order. A fake that has not been made yet is skipped.

@@ -70,3 +70,11 @@ The script was run with `--limit 1`:
 - **Trials:** all 10,000 images were assigned, with no repeats. Every trial has 500 real, 250 SD 1.5 and 250 SD 2.1 base. `fake_00000` and its real photo (`3fdbaf37813d143b`) are both in trial 5.
 - **Images:** prepared `fake_00000` and its own real photo (`3fdbaf37813d143b`, now 512 by 512). A second run with `--limit 1` prepared nothing new.
 - **Watermark after JPEG 95:** the fake matched 46 of 48 bits, down from 48 before. It is still well above the 41-bit cutoff and still flagged. The real photo matched 23 of 48 (chance) and was not flagged. The full run will show whether any fakes drop below the cutoff.
+
+## Running chosen fakes
+
+To run only particular fakes instead of the first ones, name them with `--fakes` (comma-separated, no spaces). Each fake's own real photo is included where the step uses real photos. For example:
+```powershell
+.\ThesisData\venv\Scripts\python.exe .\3_prepare_test_images\prepare_images.py --fakes fake_03349,fake_03949
+```
+Use the same list in every step, in order. A fake that has not been made yet is skipped.

@@ -56,3 +56,11 @@ Before the full run, 12 test images were made (8 SD 1.5, 4 SD 2.1 base) outside 
 - **Watermark:** read back correctly from both generators. 10 of 12 images were 100 percent correct, and the other 2 had 47 of 48 bits right. This confirms that SD 1.5 and SD 2.1 share the watermarked decoder.
 - **Speed:** about 2.5 to 2.7 seconds per image.
 - **Resume:** a stopped run picked up where it left off.
+
+## Running chosen fakes
+
+To run only particular fakes instead of the first ones, name them with `--fakes` (comma-separated, no spaces). Each fake's own real photo is included where the step uses real photos. For example:
+```powershell
+.\ThesisData\venv\Scripts\python.exe .\1_create_fake_images\generate_fakes.py --fakes fake_03349,fake_03949
+```
+Use the same list in every step, in order. A fake that has not been made yet is skipped.

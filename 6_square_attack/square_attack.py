@@ -272,6 +272,7 @@ def write_logs():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
     ap.add_argument("--detector", choices=list(DETS), default=None)
     ap.add_argument("--trial", default=None)
     ap.add_argument("--per-trial", type=int, default=None)
@@ -286,10 +287,11 @@ def main():
     flags = {r["file"][:-4]: r for r in csv.DictReader(open(flag_p, encoding="utf-8"))}
     scores = {r["file"][:-4]: r for r in csv.DictReader(open(META / "detector_scores.csv", encoding="utf-8"))}
     plan = list(csv.DictReader(open(META / "trials.csv", encoding="utf-8")))
+    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
     if any(c["placeholder"] for c in cutoffs.values()):
-        if not args.limit:
+        if not (args.limit or wanted):
             print("The baseline used a PLACEHOLDER cutoff. Run the full baseline before the full attack "
-                  "(or use --limit 1 to test).")
+                  "(or use --limit 1 or --fakes to test).")
             return
         print("Note: the baseline cutoff is a PLACEHOLDER (one-pair test). Results only show the mechanics.\n")
 
@@ -297,8 +299,9 @@ def main():
     for r in plan:
         if r["id"] in flags:
             (fakes_by_trial if r["kind"] == "fake" else reals_by_trial).setdefault(r["trial"], []).append(r)
-    if args.limit:
-        chosen = sorted((r for rs in fakes_by_trial.values() for r in rs), key=lambda r: r["id"])[:args.limit]
+    if args.limit or wanted:
+        chosen = sorted((r for rs in fakes_by_trial.values() for r in rs if not wanted or r["id"] in wanted),
+                        key=lambda r: r["id"])[:args.limit]
         pair_ids = {r["pair"] for r in chosen}
         fakes_by_trial = {}
         for r in chosen:

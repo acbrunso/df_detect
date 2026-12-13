@@ -48,6 +48,7 @@ DETS = [  # name, score column, flag column
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
     args = ap.parse_args()
 
     src = META / "detector_scores.csv"
@@ -55,9 +56,11 @@ def main():
         print(f"No scores found ({src}). Run 4_detection_step\\score_images.py first.")
         return
     rows = list(csv.DictReader(open(src, encoding="utf-8")))
-    if args.limit:
+    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
+    if args.limit or wanted:
         pairs = {r["id"]: r["pair"] for r in csv.DictReader(open(META / "trials.csv", encoding="utf-8"))}
-        fakes = sorted((r for r in rows if r["kind"] == "fake"), key=lambda r: r["file"])[:args.limit]
+        fakes = sorted((r for r in rows if r["kind"] == "fake" and (not wanted or r["file"][:-4] in wanted)),
+                       key=lambda r: r["file"])[:args.limit]
         keep = {f["file"] for f in fakes} | {pairs[f["file"][:-4]] + ".jpg" for f in fakes}
         rows = [r for r in rows if r["file"] in keep]
     n_real, n_fake = sum(r["kind"] == "real" for r in rows), sum(r["kind"] == "fake" for r in rows)

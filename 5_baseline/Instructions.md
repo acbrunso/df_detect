@@ -74,3 +74,11 @@ This step sets each detector's cutoff, the line between "real" and "AI", and mea
 - All three detectors called both images correctly.
 
 **Made-up scores for all 10,000 images** (to check the 5 percent rule): the AEROBLADE cutoff flagged exactly 5.0 percent of trial 1's real photos. The other trials ranged around 5 percent.
+
+## Running chosen fakes
+
+To run only particular fakes instead of the first ones, name them with `--fakes` (comma-separated, no spaces). Each fake's own real photo is included where the step uses real photos. For example:
+```powershell
+.\ThesisData\venv\Scripts\python.exe .\5_baseline\baseline.py --fakes fake_03349,fake_03949
+```
+Use the same list in every step, in order. A fake that has not been made yet is skipped.

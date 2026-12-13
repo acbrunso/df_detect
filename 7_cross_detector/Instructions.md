@@ -80,3 +80,11 @@ Each source and target pair is reported per trial and for all trials together. W
 ## Test (Dec 10, 2026)
 
 The detector run has not been tested yet. Instead, the summary was checked on made-up results: 20 fakes with 7 caught-to-missed and 1 missed-to-caught switches. The counts, rates and exact McNemar p-value (0.070) came out as expected, and the breakdown kept only the successful evasions.
+
+## Running chosen fakes
+
+To run only particular fakes instead of the first ones, name them with `--fakes` (comma-separated, no spaces). Each fake's own real photo is included where the step uses real photos. For example:
+```powershell
+.\ThesisData\venv\Scripts\python.exe .\7_cross_detector\cross_detector.py --fakes fake_03349,fake_03949
+```
+Use the same list in every step, in order. A fake that has not been made yet is skipped.

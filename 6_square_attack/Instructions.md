@@ -140,3 +140,11 @@ The cross-detector check (H2) sends all of each detector's attacked images, from
 - The stripe start broke the SSIM limit for this image, so all three attacks started from the original.
 - Against Stable Signature, the SSIM limit rejected most tries in the last rounds. At 8/255, the SSIM limit is tighter than the pixel limit.
 - Images: `corvi23\evaded\fake_00000.png`, `aeroblade\caught\fake_00000.png` and `stablesig\caught\fake_00000.png`. A side-by-side of the Corvi23 evasion is in `images\figures`.
+
+## Running chosen fakes
+
+To run only particular fakes instead of the first ones, name them with `--fakes` (comma-separated, no spaces). Each fake's own real photo is included where the step uses real photos. For example:
+```powershell
+.\ThesisData\venv\Scripts\python.exe .\6_square_attack\square_attack.py --fakes fake_03349,fake_03949
+```
+Use the same list in every step, in order. A fake that has not been made yet is skipped.

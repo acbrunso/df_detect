@@ -99,6 +99,7 @@ def write_csv(path, rows, fields=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
     ap.add_argument("--summary-only", action="store_true")
     args = ap.parse_args()
 
@@ -108,16 +109,17 @@ def main():
         print(f"Missing {', '.join(missing)} in {META}. Run the baseline and the attack first.")
         return
     cutoffs = json.loads((META / "baseline_cutoffs.json").read_text())["cutoffs"]
+    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
     if any(c["placeholder"] for c in cutoffs.values()):
-        if not args.limit and not args.summary_only:
+        if not (args.limit or wanted) and not args.summary_only:
             print("The baseline used a PLACEHOLDER cutoff. Run the full baseline first (or use --limit 1).")
             return
         print("Note: the baseline cutoff is a PLACEHOLDER (one-pair test). Results only show the mechanics.\n")
     flags = {r["file"][:-4]: r for r in csv.DictReader(open(META / "baseline_flags.csv", encoding="utf-8"))}
     scores = {r["file"][:-4]: r for r in csv.DictReader(open(META / "detector_scores.csv", encoding="utf-8"))}
     attacked = list(csv.DictReader(open(META / "attack_images.csv", encoding="utf-8")))
-    if args.limit:
-        keep = sorted({a["fake"] for a in attacked})[:args.limit]
+    if args.limit or wanted:
+        keep = sorted({a["fake"] for a in attacked if not wanted or a["fake"] in wanted})[:args.limit]
         attacked = [a for a in attacked if a["fake"] in keep]
 
     out_p = META / "cross_scores.csv"
@@ -172,7 +174,7 @@ def main():
     if not rows:
         print("Nothing scored yet.")
         return
-    if args.limit:
+    if args.limit or wanted:
         keep = {a["fake"] for a in attacked}
         rows = [r for r in rows if r["fake"] in keep]
     tnr = {}
