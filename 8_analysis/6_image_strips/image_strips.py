@@ -76,6 +76,8 @@ def main():
         return
     evaded = [r for r in read_csv(p) if r["round_evaded"] != ""]
     out = a.out / "6_image_strips"
+    for old in out.glob("*.png"):   # strips from earlier runs may show images that have since changed
+        old.unlink()
     made = []
     for det in DETECTORS:
         mine = pick([r for r in evaded if r["detector"] == det], a.per_detector)
