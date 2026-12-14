@@ -5,7 +5,9 @@ CC BY 4.0) in ThesisData/source. For each real photo in the manifest:
   1. take its first caption;
   2. remove spoken filler ("In this image I can see", "we can see", ...);
   3. keep whole sentences up to the CLIP limit (75 tokens incl. the prefix);
-  4. prefix "A photograph: " so the generator aims for a camera photo.
+  4. prefix "A color photograph: " so the generator aims for a color camera photo
+     (without "color", subjects such as tanks or old aircraft often came out black and
+     white, while the real photos are almost all in color; changed Dec 13).
 Each photo is assigned a generator (2,500 SD 1.5, 2,500 SD 2.1 base, shuffled
 with a fixed seed) and its own seed.
 
@@ -24,7 +26,7 @@ OUT = IMAGES / "metadata" / "prompts.csv"
 SPLIT_SEED = 20261210
 SEED_BASE = 100000
 MAX_TOKENS = 75
-PREFIX = "A photograph: "
+PREFIX = "A color photograph: "
 
 FILLER = [
     r"^in (this|the) (image|picture|photo|photograph|pic),?\s*",
