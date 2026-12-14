@@ -21,7 +21,7 @@ The settings are the same for all three detectors:
 | One round | 100 tries per fake |
 | Rounds | Up to 10, so at most 1,000 tries per fake |
 | Square size | Starts at 5 percent of the image (`p_init` 0.05, the authors' ImageNet value) and shrinks on the authors' schedule, scaled to 1,000 tries |
-| Early stop | A detector's trial stops once its accuracy falls below 50 percent (chance) |
+| Early stop | A detector's trial ends once its accuracy falls below 50 percent (chance). Each fake is attacked on its own, and the early stop is applied when the results are summarized |
 
 **Which fakes are attacked:** only the fakes a detector caught at round 0. Fakes it already missed count as missed from the start. Real photos are never changed, so each detector's false alarm rate stays at its round 0 value.
 
@@ -50,16 +50,16 @@ The settings are the same for all three detectors:
    ```
    - It attacks `fake_00000` with all three detectors in turn, and takes about 12 minutes.
    - If the baseline used a placeholder cutoff, it says so; that is expected with one pair.
-   - A test that has already finished is skipped. To run it again, delete the folder `images\attack_state` first.
+   - A fake that has already been attacked is skipped, so earlier results are kept.
 3. **Check the result.** It prints one line per round: the successful evasions so far, the fakes still caught, and the accuracy. The results files are described below.
 4. **Run it on everything** (after the full baseline). Plug in the laptop and keep it from sleeping:
    ```powershell
    .\ThesisData\venv\Scripts\python.exe .\6_square_attack\square_attack.py
    ```
-   - If it stops for any reason, run the same command again. It continues after the last finished round.
+   - If it stops for any reason, run the same command again. Each fake continues after its last finished round.
    - To run one detector or one trial at a time, add `--detector aeroblade` (or `corvi23`, `stablesig`) and/or `--trial 1`.
    - To attack fewer fakes per trial, add `--per-trial 200`. This takes 100 per generator and saves time. Use the same number for every detector.
-5. **Check the last lines.** Every detector and trial should show `finished`. Each one ends with a successful evasion of every attacked fake, 10 rounds, or an early stop below 50 percent accuracy.
+5. **Check the last lines.** Each detector shows how many fakes it attacked, skipped as already done, or skipped because they were missed at round 0. In `attack_rounds.csv`, every detector and trial should show `finished` 1. Each one ends with a successful evasion of every attacked fake, 10 rounds, or an early stop below 50 percent accuracy.
 
 ## Expected run time
 
@@ -91,7 +91,7 @@ Fakes that become successful evasions drop out, so real runs will be shorter. `-
 | Results per fake | `images\metadata\attack_images.csv` | Yes |
 | Successful evasions (PNG, lossless) | `images\adversarial\<detector>\evaded\` | No (synced by OneDrive) |
 | Fakes still caught when the attack ended (PNG) | `images\adversarial\<detector>\caught\` | No (synced by OneDrive) |
-| Saved progress for resuming | `images\attack_state\` | No |
+| Saved progress and result of every fake (one file per fake and detector) | `images\attack_state\<detector>\` | No |
 
 The attacked images are saved as PNG so the changes are kept exactly. Each keeps its original name (for example `fake_00000.png`), so it matches the results files and the original fake.
 - **`evaded`** holds every successful evasion, saved at the moment the detector first called it real.
@@ -111,9 +111,9 @@ The cross-detector check (H2) sends all of each detector's attacked images, from
 | `detection_rate` | Share of all the trial's fakes still called AI |
 | `false_alarm_rate` | Share of real photos called AI (fixed at round 0) |
 | `accuracy` | Average of detection rate and real photos called real |
-| `seconds` | Time the round took |
-| `stopped_early` | 1 if the trial stopped below 50 percent accuracy |
-| `finished` | 1 when that detector's trial is done |
+| `fakes` | Fakes in the trial that have been through this step (caught or missed at round 0) |
+| `stopped_early` | 1 if the trial ended early, below 50 percent accuracy |
+| `finished` | 1 when every attacked fake in that detector's trial is done |
 
 **`attack_images.csv`**, one row per attacked fake and detector:
 
@@ -140,6 +140,14 @@ The cross-detector check (H2) sends all of each detector's attacked images, from
 - The stripe start broke the SSIM limit for this image, so all three attacks started from the original.
 - Against Stable Signature, the SSIM limit rejected most tries in the last rounds. At 8/255, the SSIM limit is tighter than the pixel limit.
 - Images: `corvi23\evaded\fake_00000.png`, `aeroblade\caught\fake_00000.png` and `stablesig\caught\fake_00000.png`. A side-by-side of the Corvi23 evasion is in `images\figures`.
+
+## Adding fakes over time
+
+Results build up: you can run a few fakes now and more later without losing anything.
+- Each fake's attack is saved on its own, with its own random sequence, so its result is the same whether it is attacked alone or with others.
+- Every run skips fakes already done, and rebuilds `attack_rounds.csv` and `attack_images.csv` from all fakes attacked so far, in every run.
+- **One exception:** a detector's fakes are attacked again if its cutoff has changed since. Corvi23 and Stable Signature never change. The AEROBLADE cutoff is a placeholder until all 500 real photos of trial 1 are scored, and adding real photos can move it. After that it is fixed.
+- Never delete `images\attack_state`: it holds the results.
 
 ## Running chosen fakes
 

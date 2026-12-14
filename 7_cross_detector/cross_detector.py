@@ -23,8 +23,10 @@ Outputs (images/metadata):
 
 Run from df_detect:
     .\\ThesisData\\venv\\Scripts\\python.exe .\\7_cross_detector\\cross_detector.py
-Options: --limit 1 (only fake_00000), --summary-only (no detectors; rebuild the summary
-         from cross_scores.csv).
+Incremental: only attacked fakes not yet checked (or attacked again since) are scored;
+the summary always covers every fake attacked so far, with the current cutoffs.
+Options: --limit N (first N attacked fakes), --fakes LIST (only these fakes),
+         --summary-only (no detectors; rebuild the summary from cross_scores.csv).
 """
 import argparse, csv, json, sys
 from pathlib import Path
@@ -39,7 +41,13 @@ DETS = {  # key: (name in baseline_cutoffs.json, score column, flag column, clas
     "stablesig": ("Stable Signature", "stablesig_bits", "stablesig_flag", "StableSignature"),
 }
 FIELDS = ["source", "target", "trial", "fake", "evaded_source", "score_before", "score_after",
-          "caught_before", "caught_after"]
+          "caught_before", "caught_after", "attack_version"]
+
+
+def version(a):
+    """Identifies one attack result, so a fake attacked again (for example after a cutoff
+    change) is scored again by the other detectors."""
+    return f"{a['cutoff']}|{a['tries_used']}|{a['round_evaded']}"
 
 
 def calls_ai(key, score, cutoffs):
@@ -99,7 +107,7 @@ def write_csv(path, rows, fields=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_03801")
     ap.add_argument("--summary-only", action="store_true")
     args = ap.parse_args()
 
@@ -109,25 +117,26 @@ def main():
         print(f"Missing {', '.join(missing)} in {META}. Run the baseline and the attack first.")
         return
     cutoffs = json.loads((META / "baseline_cutoffs.json").read_text())["cutoffs"]
-    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
     if any(c["placeholder"] for c in cutoffs.values()):
-        if not (args.limit or wanted) and not args.summary_only:
-            print("The baseline used a PLACEHOLDER cutoff. Run the full baseline first (or use --limit 1).")
-            return
-        print("Note: the baseline cutoff is a PLACEHOLDER (one-pair test). Results only show the mechanics.\n")
+        print("Note: the AEROBLADE cutoff is a PLACEHOLDER (trial 1 is not fully scored yet). "
+              "Results only show the mechanics.\n")
     flags = {r["file"][:-4]: r for r in csv.DictReader(open(META / "baseline_flags.csv", encoding="utf-8"))}
     scores = {r["file"][:-4]: r for r in csv.DictReader(open(META / "detector_scores.csv", encoding="utf-8"))}
-    attacked = list(csv.DictReader(open(META / "attack_images.csv", encoding="utf-8")))
+    attacked = [a for a in csv.DictReader(open(META / "attack_images.csv", encoding="utf-8"))
+                if a.get("finished", "1") == "1"]
+    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
     if args.limit or wanted:
         keep = sorted({a["fake"] for a in attacked if not wanted or a["fake"] in wanted})[:args.limit]
         attacked = [a for a in attacked if a["fake"] in keep]
+    current = {(a["detector"], a["fake"]): version(a) for a in attacked}
 
     out_p = META / "cross_scores.csv"
-    rows = list(csv.DictReader(open(out_p, encoding="utf-8"))) if out_p.exists() else []
+    old = list(csv.DictReader(open(out_p, encoding="utf-8"))) if out_p.exists() else []
+    # keep only scores of attack results that still stand
+    rows = [r for r in old if current.get((r["source"], r["fake"])) == r.get("attack_version")]
     done = {(r["source"], r["target"], r["fake"]) for r in rows}
 
     if not args.summary_only:
-        # Which attacked images each target still has to score
         jobs = {}
         for a in attacked:
             src = a["detector"]
@@ -138,7 +147,7 @@ def main():
                 continue
             for tg in DETS:
                 if tg != src and (src, tg, a["fake"]) not in done:
-                    jobs.setdefault(tg, []).append((src, a["trial"], a["fake"], evaded, path))
+                    jobs.setdefault(tg, []).append((src, a["trial"], a["fake"], evaded, path, version(a)))
         print(f"this run: {sum(len(v) for v in jobs.values())} scores to compute "
               f"({len(done)} already done, skipped)")
         if jobs:
@@ -147,36 +156,33 @@ def main():
             from PIL import Image
             import detectors
             from detectors import to_tensor
-            new = not out_p.exists()
-            with open(out_p, "a", newline="", encoding="utf-8") as fh:
-                w = csv.DictWriter(fh, fieldnames=FIELDS)
-                if new:
-                    w.writeheader()
-                for tg, items in jobs.items():
-                    name, col, flag, cls = DETS[tg]
-                    print(f"{name}: loading, then scoring {len(items)} attacked fakes")
-                    det = getattr(detectors, cls)()
-                    for i in range(0, len(items), BATCH[tg]):
-                        chunk = items[i:i + BATCH[tg]]
-                        x = torch.cat([to_tensor(Image.open(p)) for *_, p in chunk])
-                        sc = det.score_batch(x).tolist()
-                        for (src, trial, fake, evaded, _), s in zip(chunk, sc):
-                            row = {"source": src, "target": tg, "trial": trial, "fake": fake,
-                                   "evaded_source": int(evaded), "score_before": scores[fake][col],
-                                   "score_after": round(s, 6), "caught_before": flags[fake][flag],
-                                   "caught_after": int(calls_ai(tg, s, cutoffs))}
-                            w.writerow(row)
-                            rows.append({k: str(v) for k, v in row.items()})
-                        fh.flush()
-                    del det
-                    torch.cuda.empty_cache()
+            for tg, items in jobs.items():
+                name, col, flag, cls = DETS[tg]
+                print(f"{name}: loading, then scoring {len(items)} attacked fakes")
+                det = getattr(detectors, cls)()
+                for i in range(0, len(items), BATCH[tg]):
+                    chunk = items[i:i + BATCH[tg]]
+                    x = torch.cat([to_tensor(Image.open(p)) for *_, p, _ in chunk])
+                    sc = det.score_batch(x).tolist()
+                    for (src, trial, fake, evaded, _, ver), s in zip(chunk, sc):
+                        rows.append({"source": src, "target": tg, "trial": trial, "fake": fake,
+                                     "evaded_source": str(int(evaded)), "score_before": scores[fake][col],
+                                     "score_after": str(round(s, 6)), "attack_version": ver})
+                    write_csv(out_p, rows, FIELDS)   # saved after every batch
+                del det
+                torch.cuda.empty_cache()
 
+    # Calls before and after, always with the current cutoffs and round 0 scores
+    for r in rows:
+        col = DETS[r["target"]][1]
+        r["score_before"] = scores[r["fake"]][col]
+        r["caught_before"] = str(int(calls_ai(r["target"], float(r["score_before"]), cutoffs)))
+        r["caught_after"] = str(int(calls_ai(r["target"], float(r["score_after"]), cutoffs)))
+    if rows:
+        write_csv(out_p, rows, FIELDS)
     if not rows:
         print("Nothing scored yet.")
         return
-    if args.limit or wanted:
-        keep = {a["fake"] for a in attacked}
-        rows = [r for r in rows if r["fake"] in keep]
     tnr = {}
     for key, (_, _, flag, _) in DETS.items():
         for t in {r["trial"] for r in rows}:
@@ -184,7 +190,7 @@ def main():
             tnr[(key, t)] = sum(f[flag] == "0" for f in reals) / len(reals) if reals else 1.0
     results = summarize(rows, tnr)
     write_csv(META / "cross_results.csv", results)
-    print(f"\nsaved cross_scores.csv and cross_results.csv in {META}")
+    print(f"\nsaved cross_scores.csv and cross_results.csv in {META} (every fake attacked so far)")
     print("main H2 test, all trials (all attacked fakes):")
     for r in results:
         if r["trial"] == "all" and r["subset"] == "all_attacked":

@@ -37,6 +37,7 @@ Each source and target pair is reported per trial and for all trials together. W
    ```
    - Each attacked fake is scored twice, once by each other detector. AEROBLADE takes about 0.6 seconds per image and the others are much faster. For example, 1,000 fakes attacked against each detector means about 1,000 AEROBLADE scores, or about 10 minutes.
    - If it stops, run it again. It skips scores already done.
+   - Results build up: each run scores only attacked fakes it has not checked yet (or that were attacked again), and the summary always covers every fake attacked so far, with the current cutoffs.
 5. **Rebuild the summary without the detectors** (for example after a change to the summary):
    ```powershell
    .\ThesisData\venv\Scripts\python.exe .\7_cross_detector\cross_detector.py --summary-only

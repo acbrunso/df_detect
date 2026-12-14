@@ -12,7 +12,8 @@ Settings (fixed for all three detectors):
     rounds       up to 10 (1,000 tries per image at most)
     p_init       0.05, the authors' ImageNet Linf value, with their schedule scaled to
                  1,000 tries (the square shrinks as the attack goes on)
-    early stop   a detector's trial stops once its accuracy falls below 50 percent
+    early stop   a detector's trial ends once its accuracy falls below 50 percent (applied
+                 when the results are summarized; each fake is attacked on its own)
 
 Which images: only the fakes a detector caught at round 0 (baseline_flags.csv). A fake
 counts as a "successful evasion" once the detector no longer calls it AI; it then drops out
@@ -38,13 +39,18 @@ keeps only strict improvements, which for continuous scores is the same in pract
 Accuracy per round is balanced: (detection rate + (1 - false alarm rate)) / 2. With 500
 real and 500 fake images per trial this equals plain accuracy.
 
-Resumable: progress is saved after every round in images/attack_state. Rerun the same
-command to continue.
+Incremental and resumable: each fake's attack is saved on its own after every round in
+images/attack_state/<detector>/<fake>.json, with its own random stream, so new fakes can be
+added in later runs without changing earlier results. Fakes already finished are skipped.
+attack_rounds.csv and attack_images.csv are rebuilt every time from all saved fakes, using
+the current baseline. If a cutoff changes (the AEROBLADE placeholder can, until trial 1 is
+fully scored), that detector's fakes are attacked again with the new cutoff.
 
 Run from df_detect:
     .\\ThesisData\\venv\\Scripts\\python.exe .\\6_square_attack\\square_attack.py
 Options:
-    --limit 1          only fake_00000 (and its own real photo, for accuracy)
+    --limit N          only the first N fakes in the baseline
+    --fakes LIST       only these fakes, e.g. fake_03349,fake_03801
     --detector NAME    aeroblade, corvi23 or stablesig (default: all three, in turn)
     --trial T          one trial only (default: all trials)
     --per-trial N      attack only N fakes per trial (N/2 per generator), to save time
@@ -123,83 +129,101 @@ class Scorer:
         return self.margin_fn(torch.cat(out).double(), self.cutoff)
 
 
-def attack_one(key, trial, fakes, reals_tn, n_real, scorer, scores0, args, log_rows):
-    """Attack one detector on one trial. fakes: list of fake ids caught at round 0."""
-    sdir = STATE / key / f"trial_{int(trial):02d}"
-    sdir.mkdir(parents=True, exist_ok=True)
-    meta_p, arr_p = sdir / "log.json", sdir / "state.pt"
-    n_fake_total = args.n_fake_in_trial[trial]
-    caught0 = len(fakes)
 
-    if meta_p.exists():
-        meta = json.loads(meta_p.read_text())
-        if meta["finished"]:
-            print(f"  trial {trial}: already finished, skipped")
-            return
-        st = torch.load(arr_p, weights_only=False)  # our own file, written below
-        rng = np.random.default_rng()
-        rng.bit_generator.state = st["rng"]
-        x_best, margin, queries, evaded_round, ssim_now = (st["x_best"].float() / 255, st["margin"],
-                                                          st["queries"], st["evaded_round"], st["ssim"])
-        print(f"  trial {trial}: resuming after round {meta['round']}")
-    else:
-        rng = np.random.default_rng([SEED, list(DETS).index(key), int(trial)])
-        meta = {"detector": key, "trial": trial, "fakes": fakes, "round": 0, "finished": False,
-                "stopped_early": False, "rounds": [], "start_from_original": []}
-        x_best = margin = queries = evaded_round = ssim_now = None
 
+def fake_paths(key, fake):
+    d = STATE / key
+    return d / f"{fake}.json", d / f"{fake}.pt"
+
+
+def read_record(key, fake):
+    p = fake_paths(key, fake)[0]
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def clear_fake(key, fake):
+    """Forget one fake's attack against one detector (its record, progress and images)."""
+    for p in fake_paths(key, fake) + (ADV / key / "evaded" / f"{fake}.png", ADV / key / "caught" / f"{fake}.png"):
+        if p.exists():
+            p.unlink()
+
+
+def fake_rng(key, fake):
+    """Each fake has its own random stream, so its attack is the same whichever other fakes
+    are attacked alongside it, and new fakes can be added later without changing old results."""
+    return np.random.default_rng([SEED, list(DETS).index(key), int(fake.split("_")[1])])
+
+
+def attack_fakes(key, todo, scorer, cutoff):
+    """Attack one detector on a list of fakes (dicts: id, trial, margin0), round by round.
+    Each fake runs until its successful evasion or all 10 rounds, and its progress is saved
+    after every round in images/attack_state/<detector>/<fake>.json (+ .pt while unfinished)."""
+    todo = [t for t in todo if not (read_record(key, t["id"]) or {}).get("finished")]  # finished: skip
+    if not todo:
+        return
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    n_iters = ROUNDS * QUERIES
+    fakes = [t["id"] for t in todo]
     x = torch.stack([load(PREP / "fake" / f"{f}.jpg") for f in fakes])  # originals, CPU
     n, c, h, w = x.shape
-    n_iters = ROUNDS * QUERIES
-    dev = "cuda"
+    rngs, recs = [], []
+    x_best, margin = x.clone(), torch.zeros(n, dtype=torch.float64)
+    queries, evaded_round = torch.zeros(n, dtype=torch.long), torch.zeros(n, dtype=torch.long)
+    ssim_now, cur = torch.ones(n), torch.zeros(n, dtype=torch.long)
+    fresh = []
+    for i, t in enumerate(todo):
+        rec = read_record(key, t["id"])
+        if rec and rec.get("round", 0) > 0:   # resume an unfinished fake
+            st = torch.load(fake_paths(key, t["id"])[1], weights_only=False)  # our own file
+            r = np.random.default_rng()
+            r.bit_generator.state = st["rng"]
+            x_best[i], margin[i], queries[i] = st["x_best"].float() / 255, st["margin"], st["queries"]
+            ssim_now[i], cur[i] = st["ssim"], rec["round"]
+        else:
+            r = fake_rng(key, t["id"])
+            rec = {"detector": key, "fake": t["id"], "trial": t["trial"], "cutoff": cutoff,
+                   "caught_round0": True, "round": 0, "finished": False, "round_evaded": "",
+                   "start_from_original": 0}
+            fresh.append(i)
+        rngs.append(r)
+        recs.append(rec)
 
-    def acc_of(still_caught):
-        det_rate = still_caught / n_fake_total if n_fake_total else 0.0
-        fa = 1 - reals_tn / n_real if n_real else 0.0
-        return det_rate, fa, (det_rate + 1 - fa) / 2
-
-    if x_best is None:
-        # Round 0 row, then the authors' start: vertical stripes of +-eps.
-        d, fa, acc = acc_of(caught0)
-        meta["rounds"].append({"round": 0, "tries_per_image": 0, "fakes_caught": caught0,
-                               "successful_evasions": 0,
-                               "detection_rate": d, "false_alarm_rate": fa, "accuracy": acc, "seconds": 0})
-        t0 = time.time()
-        init = torch.from_numpy(rng.choice([-EPS, EPS], size=[n, c, 1, w])).float()
-        x_init = (x + init).clamp(0, 1)
-        s = torch.cat([ssim(x_init[i:i + 32].to(dev), x[i:i + 32].to(dev)).cpu() for i in range(0, n, 32)])
+    if fresh:  # the authors' start: vertical stripes of +-eps, kept only if SSIM allows
+        idx = torch.tensor(fresh)
+        init = torch.stack([torch.from_numpy(rngs[i].choice([-EPS, EPS], size=[c, 1, w])).float() for i in fresh])
+        x_init = (x[idx] + init).clamp(0, 1)
+        s = torch.cat([ssim(x_init[i:i + 32].to(dev), x[idx][i:i + 32].to(dev)).cpu() for i in range(0, len(idx), 32)])
         ok = s >= SSIM_MIN
-        x_best = torch.where(ok[:, None, None, None], x_init, x)
-        margin = torch.tensor([scores0[f] for f in fakes], dtype=torch.float64)
+        margin[idx] = torch.tensor([todo[i]["margin0"] for i in fresh], dtype=torch.float64)
         if ok.any():
-            margin[ok] = scorer.margins(x_init[ok])
-        ssim_now = torch.where(ok, s, torch.ones(n))
-        meta["start_from_original"] = [f for f, k in zip(fakes, ok) if not k]
-        queries = torch.ones(n, dtype=torch.long)
-        evaded_round = torch.zeros(n, dtype=torch.long)  # 0 = no successful evasion yet
-        first_round_start = 1
-        meta["init_seconds"] = time.time() - t0
-    else:
-        first_round_start = 0
+            margin[idx[ok]] = scorer.margins(x_init[ok])
+            x_best[idx[ok]] = x_init[ok]
+            ssim_now[idx[ok]] = s[ok]
+        queries[idx] = 1
+        for j, i in enumerate(fresh):
+            recs[i]["start_from_original"] = int(not ok[j])
 
-    start_round = meta["round"] + 1
-    for rnd in range(start_round, ROUNDS + 1):
+    for rnd in range(1, ROUNDS + 1):
+        group = [i for i in range(n) if not recs[i]["finished"] and cur[i] == rnd - 1]
+        if not group:
+            continue
         t0 = time.time()
-        it_start = (rnd - 1) * QUERIES
-        for it in range(it_start + (first_round_start if rnd == start_round else 0), it_start + QUERIES):
-            active = (margin > 0).nonzero().flatten()
+        g = torch.tensor(group)
+        for k in range(1 if rnd == 1 else 0, QUERIES):
+            active = g[margin[g] > 0]
             if len(active) == 0:
                 break
-            p = p_selection(P_INIT, it, n_iters)
+            p = p_selection(P_INIT, (rnd - 1) * QUERIES + k, n_iters)
             s_side = min(max(int(round(math.sqrt(p * h * w))), 1), h - 1)
             xa, xb = x[active], x_best[active]
             deltas = xb - xa
-            for j in range(len(active)):
-                ch, cw = rng.integers(0, h - s_side), rng.integers(0, w - s_side)
+            for j, i in enumerate(active.tolist()):
+                rg = rngs[i]
+                ch, cw = rg.integers(0, h - s_side), rg.integers(0, w - s_side)
                 win_x = xa[j, :, ch:ch + s_side, cw:cw + s_side]
                 win_b = xb[j, :, ch:ch + s_side, cw:cw + s_side]
                 while True:  # as in the authors' code: make sure the square actually changes something
-                    new = torch.from_numpy(rng.choice([-EPS, EPS], size=[c, 1, 1])).float()
+                    new = torch.from_numpy(rg.choice([-EPS, EPS], size=[c, 1, 1])).float()
                     deltas[j, :, ch:ch + s_side, cw:cw + s_side] = new
                     if not torch.all(((win_x + new).clamp(0, 1) - win_b).abs() < 1e-7):
                         break
@@ -216,63 +240,99 @@ def attack_one(key, trial, fakes, reals_tn, n_real, scorer, scores0, args, log_r
                 x_best[idx] = x_new[keep]
                 margin[idx] = m_new[keep]
                 ssim_now[idx] = s_new[keep]
-        # End of round: which fakes are now successful evasions?
-        newly = (margin <= 0) & (evaded_round == 0)
-        evaded_round[newly] = rnd
-        for i in newly.nonzero().flatten().tolist():
-            save_png(x_best[i], ADV / key / "evaded" / f"{fakes[i]}.png")
-        still = int((margin > 0).sum())
-        d, fa, acc = acc_of(still)
-        secs = time.time() - t0 + (meta.pop("init_seconds", 0) if rnd == 1 else 0)
-        meta["rounds"].append({"round": rnd, "tries_per_image": rnd * QUERIES, "fakes_caught": still,
-                               "successful_evasions": caught0 - still,
-                               "detection_rate": d, "false_alarm_rate": fa, "accuracy": acc,
-                               "seconds": round(secs, 1)})
-        meta["round"] = rnd
-        print(f"  trial {trial} round {rnd}: {caught0 - still} successful evasions so far, "
-              f"{still} of {caught0} fakes still caught, "
-              f"accuracy {acc:.1%}, {secs:.0f} s")
-        done = still == 0 or rnd == ROUNDS or acc < STOP_ACC
-        meta["stopped_early"] = bool(acc < STOP_ACC and still > 0 and rnd < ROUNDS)
-        if done:
-            for i in (margin > 0).nonzero().flatten().tolist():   # final versions of the rest
+        # End of round: save every fake in this round
+        newly = 0
+        for i in group:
+            rec = recs[i]
+            cur[i] = rnd
+            rec["round"] = rnd
+            if margin[i] <= 0:
+                evaded_round[i] = rnd
+                rec["round_evaded"] = rnd
+                save_png(x_best[i], ADV / key / "evaded" / f"{fakes[i]}.png")
+                newly += 1
+            rec["finished"] = bool(margin[i] <= 0 or rnd == ROUNDS)
+            if rec["finished"] and margin[i] > 0:
                 save_png(x_best[i], ADV / key / "caught" / f"{fakes[i]}.png")
-            meta["finished"] = True
-        meta["images"] = [{"fake": f, "round_evaded": int(br) or "", "tries_used": int(q),
-                           "final_margin": round(float(m), 6), "ssim": round(float(s), 4),
-                           "start_from_original": int(f in meta["start_from_original"])}
-                          for f, br, q, m, s in zip(fakes, evaded_round, queries, margin, ssim_now)]
-        torch.save({"x_best": (x_best * 255).round().byte(), "margin": margin, "queries": queries,
-                    "evaded_round": evaded_round, "ssim": ssim_now, "rng": rng.bit_generator.state}, arr_p)
-        meta_p.write_text(json.dumps(meta, indent=1))
+            rec.update({"tries_used": int(queries[i]), "final_margin": round(float(margin[i]), 6),
+                        "ssim": round(float(ssim_now[i]), 4)})
+            jp, pp = fake_paths(key, fakes[i])
+            jp.parent.mkdir(parents=True, exist_ok=True)
+            if rec["finished"]:
+                if pp.exists():
+                    pp.unlink()
+            else:
+                torch.save({"x_best": (x_best[i] * 255).round().byte(), "margin": margin[i],
+                            "queries": queries[i], "ssim": ssim_now[i], "rng": rngs[i].bit_generator.state}, pp)
+            jp.write_text(json.dumps(rec, indent=1))
+        left = sum(not recs[i]["finished"] for i in group)
+        print(f"  round {rnd}: {len(group)} fakes attacked, {newly} new successful evasions, "
+              f"{left} still caught and going on, {time.time() - t0:.0f} s")
         write_logs()
-        if done:
-            break
-        first_round_start = 0
 
 
 def write_logs():
-    """Rebuild attack_rounds.csv and attack_images.csv from every saved log."""
-    rounds, images = [], []
-    for p in sorted(STATE.glob("*/trial_*/log.json")):
-        m = json.loads(p.read_text())
-        for r in m["rounds"]:
-            rounds.append({"detector": m["detector"], "trial": m["trial"], **r,
-                           "stopped_early": int(m["stopped_early"]), "finished": int(m["finished"])})
-        for i in m.get("images", []):
-            images.append({"detector": m["detector"], "trial": m["trial"], **i})
+    """Rebuild attack_images.csv and attack_rounds.csv from every saved fake record, using
+    the current baseline (baseline_flags.csv, baseline_cutoffs.json). Covers every image
+    attacked so far, in all runs. Records made with a different cutoff are left out (the
+    attack redoes them on its next run)."""
+    if not (META / "baseline_flags.csv").exists():
+        return
+    cutoffs = json.loads((META / "baseline_cutoffs.json").read_text())["cutoffs"]
+    flags = {r["file"][:-4]: r for r in csv.DictReader(open(META / "baseline_flags.csv", encoding="utf-8"))}
+    images, rounds, stale = [], [], 0
+    for key, (_, cname, flag, _) in DETS.items():
+        cut = float(cutoffs[cname]["cutoff"])
+        recs = {}
+        for p in sorted((STATE / key).glob("fake_*.json")):
+            r = json.loads(p.read_text())
+            if r["fake"] not in flags or abs(float(r["cutoff"]) - cut) > 1e-12:
+                stale += 1
+                continue
+            recs[r["fake"]] = r
+        for f, r in recs.items():
+            if r["caught_round0"]:
+                images.append({"detector": key, "trial": r["trial"], "fake": f, "round_evaded": r["round_evaded"],
+                               "tries_used": r.get("tries_used", 0), "final_margin": r.get("final_margin", ""),
+                               "ssim": r.get("ssim", ""), "start_from_original": r["start_from_original"],
+                               "rounds_done": r["round"], "finished": int(r["finished"]), "cutoff": r["cutoff"]})
+        for t in sorted({r["trial"] for r in recs.values()}, key=int):
+            mine = [r for r in recs.values() if r["trial"] == t]
+            reals = [v for v in flags.values() if v["kind"] == "real" and v["trial"] == t]
+            n_fake, n_real = len(mine), len(reals)
+            fa = sum(v[flag] == "1" for v in reals) / n_real if n_real else 0.0
+            caught = [r for r in mine if r["caught_round0"]]
+            last = min([10 if r["finished"] else r["round"] for r in caught], default=ROUNDS)
+            for rnd in range(0, last + 1):
+                still = sum(1 for r in caught if not (r["round_evaded"] != "" and int(r["round_evaded"]) <= rnd))
+                d = still / n_fake if n_fake else 0.0
+                acc = (d + 1 - fa) / 2
+                stop = acc < STOP_ACC and still > 0 and rnd < ROUNDS
+                done = still == 0 or stop or (rnd == last and last == ROUNDS)
+                rounds.append({"detector": key, "trial": t, "round": rnd, "tries_per_image": rnd * QUERIES,
+                               "fakes": n_fake, "fakes_caught": still, "successful_evasions": len(caught) - still,
+                               "detection_rate": round(d, 6), "false_alarm_rate": round(fa, 6),
+                               "accuracy": round(acc, 6), "stopped_early": int(stop), "finished": int(done or stop)})
+                if stop or still == 0:
+                    break
     for name, data in (("attack_rounds.csv", rounds), ("attack_images.csv", images)):
+        p = META / name
         if data:
-            with open(META / name, "w", newline="", encoding="utf-8") as fh:
+            with open(p, "w", newline="", encoding="utf-8") as fh:
                 w = csv.DictWriter(fh, fieldnames=list(data[0]))
                 w.writeheader()
                 w.writerows(data)
+        elif p.exists():
+            p.unlink()
+    if stale:
+        print(f"  note: {stale} saved attack record(s) were made with a different cutoff or are not in the "
+              "current baseline; they are left out until the attack is run again.")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
+    ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511")
     ap.add_argument("--detector", choices=list(DETS), default=None)
     ap.add_argument("--trial", default=None)
     ap.add_argument("--per-trial", type=int, default=None)
@@ -286,56 +346,64 @@ def main():
     cutoffs = json.loads(cut_p.read_text())["cutoffs"]
     flags = {r["file"][:-4]: r for r in csv.DictReader(open(flag_p, encoding="utf-8"))}
     scores = {r["file"][:-4]: r for r in csv.DictReader(open(META / "detector_scores.csv", encoding="utf-8"))}
-    plan = list(csv.DictReader(open(META / "trials.csv", encoding="utf-8")))
-    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
     if any(c["placeholder"] for c in cutoffs.values()):
-        if not (args.limit or wanted):
-            print("The baseline used a PLACEHOLDER cutoff. Run the full baseline before the full attack "
-                  "(or use --limit 1 or --fakes to test).")
-            return
-        print("Note: the baseline cutoff is a PLACEHOLDER (one-pair test). Results only show the mechanics.\n")
+        print("Note: the AEROBLADE cutoff is a PLACEHOLDER (trial 1 is not fully scored yet). "
+              "Results only show the mechanics.\n")
 
-    fakes_by_trial, reals_by_trial = {}, {}
-    for r in plan:
-        if r["id"] in flags:
-            (fakes_by_trial if r["kind"] == "fake" else reals_by_trial).setdefault(r["trial"], []).append(r)
-    if args.limit or wanted:
-        chosen = sorted((r for rs in fakes_by_trial.values() for r in rs if not wanted or r["id"] in wanted),
-                        key=lambda r: r["id"])[:args.limit]
-        pair_ids = {r["pair"] for r in chosen}
-        fakes_by_trial = {}
-        for r in chosen:
-            fakes_by_trial.setdefault(r["trial"], []).append(r)
-        reals_by_trial = {t: [r for r in rs if r["id"] in pair_ids] for t, rs in reals_by_trial.items()}
-    elif args.per_trial:
-        for t, rs in fakes_by_trial.items():
-            half = args.per_trial // 2
-            fakes_by_trial[t] = [r for g in ("sd15", "sd21base")
-                                 for r in sorted((x for x in rs if x["generator"] == g), key=lambda x: x["id"])[:half]]
+    # Every fake in the current baseline, unless narrowed down by the options
+    fakes = sorted((r for r in flags.values() if r["kind"] == "fake"), key=lambda r: r["file"])
+    wanted = set(args.fakes.replace(" ", "").split(",")) if args.fakes else None
+    if wanted:
+        fakes = [r for r in fakes if r["file"][:-4] in wanted]
     if args.trial:
-        fakes_by_trial = {t: v for t, v in fakes_by_trial.items() if t == args.trial}
-    args.n_fake_in_trial = {t: len(v) for t, v in fakes_by_trial.items()}
+        fakes = [r for r in fakes if r["trial"] == args.trial]
+    if args.per_trial:
+        keep = []
+        for t in sorted({r["trial"] for r in fakes}, key=int):
+            for g in ("sd15", "sd21base"):
+                keep += [r for r in fakes if r["trial"] == t and r["generator"] == g][:args.per_trial // 2]
+        fakes = keep
+    if args.limit:
+        fakes = fakes[:args.limit]
 
     for key in ([args.detector] if args.detector else list(DETS)):
         cls, cname, flag, margin_fn = DETS[key]
-        print(f"\n{cname}: loading")
-        det = cls()
-        scorer = Scorer(det, margin_fn, float(cutoffs[cname]["cutoff"]),
-                        args.batch or (8 if key == "aeroblade" else 32))
-        col = cls.column
-        for t in sorted(fakes_by_trial, key=int):
-            caught = [r["id"] for r in fakes_by_trial[t] if flags[r["id"]][flag] == "1"]
-            reals = reals_by_trial.get(t, [])
-            tn = sum(flags[r["id"]][flag] == "0" for r in reals)
-            s0 = {f: float(margin_fn(torch.tensor(float(scores[f][col]), dtype=torch.float64),
-                                     float(cutoffs[cname]["cutoff"]))) for f in caught}
-            print(f" trial {t}: {len(caught)} of {len(fakes_by_trial[t])} fakes caught at round 0")
-            if caught:
-                attack_one(key, t, caught, tn, len(reals), scorer, s0, args, None)
-        del det, scorer
-        torch.cuda.empty_cache()
+        cut = float(cutoffs[cname]["cutoff"])
+        todo, n_done, n_missed, n_redo = [], 0, 0, 0
+        for r in fakes:
+            f = r["file"][:-4]
+            rec = read_record(key, f)
+            if rec and abs(float(rec["cutoff"]) - cut) > 1e-12:
+                clear_fake(key, f)          # made with another cutoff: start this fake again
+                rec, n_redo = None, n_redo + 1
+            if rec and rec["finished"]:
+                n_done += 1
+                continue
+            if r[flag] != "1":              # missed at round 0: nothing to attack, just record it
+                p = fake_paths(key, f)[0]
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(json.dumps({"detector": key, "fake": f, "trial": r["trial"], "cutoff": cut,
+                                         "caught_round0": False, "round": 0, "finished": True,
+                                         "round_evaded": "", "start_from_original": 0}, indent=1))
+                n_missed += 1
+                continue
+            m0 = float(margin_fn(torch.tensor(float(scores[f][cls.column]), dtype=torch.float64), cut))
+            todo.append({"id": f, "trial": r["trial"], "margin0": m0})
+        print(f"\n{cname}: {len(todo)} fakes to attack, {n_done} already done (skipped), "
+              f"{n_missed} missed at round 0 (nothing to attack)"
+              + (f", {n_redo} redone because the cutoff changed" if n_redo else ""))
+        if todo:
+            det = cls()
+            scorer = Scorer(det, margin_fn, cut, args.batch or (8 if key == "aeroblade" else 32))
+            for t in sorted({x["trial"] for x in todo}, key=int):   # one trial at a time, to limit memory
+                part = [x for x in todo if x["trial"] == t]
+                print(f" trial {t}: {len(part)} fakes")
+                attack_fakes(key, part, scorer, cut)
+            del det, scorer
+            torch.cuda.empty_cache()
     write_logs()
-    print(f"\nsaved attack_rounds.csv and attack_images.csv in {META}; images in {ADV}")
+    print(f"\nsaved attack_rounds.csv and attack_images.csv in {META} (every fake attacked so far); "
+          f"images in {ADV}")
 
 
 if __name__ == "__main__":
