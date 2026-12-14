@@ -130,7 +130,7 @@ def figure6_style(rows, out):
             if ok:
                 ax.plot([hl], [half], "o", color=blue, ms=10, zorder=4)
                 ax.plot([hl, hl], [35, half], color=blue, ls=":", lw=1.2)
-                ax.annotate(f"Half-life\n{hl:g} round{'' if hl == 1 else 's'}", (hl, half), xytext=(8, 10), textcoords="offset points",
+                ax.annotate(f"Half-life\n{round(hl, 1):g} round{'' if hl == 1 else 's'}", (hl, half), xytext=(8, 10), textcoords="offset points",
                             fontsize=10, fontweight="bold")
             else:
                 ax.text(0.2, half + 1.2, f"Half-life not reached in {ROUNDS} rounds (>{ROUNDS})", fontsize=9,
@@ -143,7 +143,7 @@ def figure6_style(rows, out):
             if ok and v is not None:
                 ax.plot([v], [lv * 100], "o", mfc="white", mec=dark, ms=9, mew=1.5, zorder=3)
                 lab = "Chance" if lv == CHANCE else f"{lv * 100:.0f}%"
-                ax.annotate(f"{lab}: {v:g} round{'' if v == 1 else 's'}", (v, lv * 100), xytext=(-9, -4),
+                ax.annotate(f"{lab}: {round(v, 1):g} round{'' if v == 1 else 's'}", (v, lv * 100), xytext=(-9, -4),
                             textcoords="offset points", fontsize=9, ha="right", va="top")
         # labels on the right, pushed apart so they never overlap
         side.sort(key=lambda s: s[0])
@@ -151,7 +151,7 @@ def figure6_style(rows, out):
             side[i][0] = max(side[i][0], side[i - 1][0] + 7)
         for yy, txt, bold in side:
             ax.text(ROUNDS + 0.25, yy, txt, va="center", fontsize=9, fontweight="bold" if bold else "normal")
-        ax.set_xlim(-0.3, ROUNDS + 0.3)
+        ax.set_xlim(-1.2, ROUNDS + 0.3)
         ax.set_ylim(35, 106)
         ax.set_xticks(range(ROUNDS + 1))
         ax.set_xlabel("Rounds of adversarial adaptation (units of adversary effort)")
