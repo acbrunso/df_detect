@@ -54,7 +54,8 @@ Options:
     --detector NAME    aeroblade, corvi23 or stablesig (default: all three, in turn)
     --trial T          one trial only (default: all trials)
     --per-trial N      attack only N fakes per trial (N/2 per generator), to save time
-    --batch N          images scored at once (default: 8 for AEROBLADE, 32 otherwise)
+    --batch N          images scored at once (default: 32 for Stable Signature, 8 otherwise;
+                       Corvi23 at 32 filled the 16 GB GPU and slowed to a crawl)
 """
 import argparse, csv, json, math, sys, time
 from pathlib import Path
@@ -394,7 +395,7 @@ def main():
               + (f", {n_redo} redone because the cutoff changed" if n_redo else ""))
         if todo:
             det = cls()
-            scorer = Scorer(det, margin_fn, cut, args.batch or (8 if key == "aeroblade" else 32))
+            scorer = Scorer(det, margin_fn, cut, args.batch or (32 if key == "stablesig" else 8))
             for t in sorted({x["trial"] for x in todo}, key=int):   # one trial at a time, to limit memory
                 part = [x for x in todo if x["trial"] == t]
                 print(f" trial {t}: {len(part)} fakes")
