@@ -21,7 +21,10 @@ Sources:
   ("lpips_vgg_2", the paper's default), averaged over the image. The score is the
   smallest distance over the autoencoders (the paper's "max" of negative distances).
   The paper's defaults use SD 1, SD 2 and Kandinsky 2.1 autoencoders; this study uses
-  the SD 1.5 and SD 2.1 base autoencoders already on disk (the two generators tested).
+  three: the SD 1.5 and SD 2.1 base autoencoders, and the SD 2.1 encoder with the
+  Stable Signature watermarked decoder, which is the decoder that actually made the test
+  fakes (added Dec 17: with only the two original decoders AEROBLADE caught about 1 in 10
+  fakes and failed the 70 percent baseline rule; with all three it passed).
 - Corvi23 (Corvi et al., ICASSP 2023), ThesisData/code/DMimageDetection/test_code,
   model Grag2021_latent: ResNet-50 (stride 1), ImageNet normalization, whole image, no
   crop, output logit (as in its main.py).
@@ -66,19 +69,36 @@ class Detector:
 class AeroBlade(Detector):
     name = "AEROBLADE"
     column = "aeroblade_distance"
-    AUTOENCODERS = ("sd15", "sd21base")
+    AUTOENCODERS = ("sd15", "sd21base", "sd21base+watermarked decoder")
 
     def __init__(self, device=DEVICE):
         import lpips
         from diffusers import AutoencoderKL
         self.device = device
-        self.aes = [AutoencoderKL.from_pretrained(MODELS / m, subfolder="vae", variant="fp16",
-                                                  torch_dtype=torch.float32).to(device).eval()
-                    for m in self.AUTOENCODERS]
+        load = lambda m: AutoencoderKL.from_pretrained(MODELS / m, subfolder="vae", variant="fp16",
+                                                       torch_dtype=torch.float32)
+        self.aes = [load("sd15"), load("sd21base"), self._watermarked(load("sd21base"))]
+        self.aes = [ae.to(device).eval() for ae in self.aes]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             self.lpips = lpips.LPIPS(net="vgg", verbose=False).to(device).eval()
         self._normalize = lpips.normalize_tensor
+
+    @staticmethod
+    def _watermarked(ae):
+        """SD 2.1 autoencoder with its decoder replaced by the Stable Signature watermarked
+        decoder (the same swap the generator uses; 1_create_fake_images/wm_pipeline.py)."""
+        sys.path.insert(0, str(DF / "1_create_fake_images"))
+        from wm_pipeline import WM_DECODER
+        from diffusers.loaders.single_file_utils import convert_ldm_vae_checkpoint
+        ldm = torch.load(WM_DECODER, map_location="cpu", weights_only=True)
+        ldm = ldm.get("ldm_decoder", ldm)
+        new = convert_ldm_vae_checkpoint(ldm, ae.config)
+        dec = {k for k in ae.state_dict() if k.startswith("decoder.")}
+        if dec - set(new):
+            raise RuntimeError("watermarked decoder does not fit the SD 2.1 autoencoder")
+        ae.load_state_dict({k: v for k, v in new.items() if k in dec}, strict=False)
+        return ae
 
     def _lpips_layer2(self, a, b):
         """Second-layer LPIPS VGG distance, averaged over the image (AEROBLADE's

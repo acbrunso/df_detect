@@ -12,6 +12,9 @@ Run from df_detect:
     .\\ThesisData\\venv\\Scripts\\python.exe .\\4_detection_step\\score_images.py
 Options: --limit N (only the first N prepared fakes, starting at fake_00000, and each
          one's own real photo; always the same images).
+         --rescore NAME (aeroblade, corvi23 or stablesig): score every image already in
+         detector_scores.csv again with that detector only, after a change to it. The
+         previous file is kept as detector_scores_before_rescore.csv.
 """
 import argparse, csv, sys, time
 from pathlib import Path
@@ -26,11 +29,33 @@ IMG, META = DF / "images", DF / "images" / "metadata"
 PREP = IMG / "prepared"
 
 
+def rescore(name):
+    import shutil
+    out = META / "detector_scores.csv"
+    rows = list(csv.DictReader(open(out, encoding="utf-8")))
+    cls = {"aeroblade": ALL[0], "corvi23": ALL[1], "stablesig": ALL[2]}[name]
+    shutil.copy(out, META / "detector_scores_before_rescore.csv")
+    det = cls()
+    print(f"rescoring {len(rows)} images with {cls.name} (previous scores kept in detector_scores_before_rescore.csv)")
+    for r in tqdm(rows, unit="img"):
+        r[cls.column] = round(det.score(Image.open(PREP / r["kind"] / r["file"])), 6)
+    tmp = out.with_suffix(".tmp")
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    tmp.replace(out)
+    print(f"saved {out}. Run 5_baseline next.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--fakes", default=None, help="only these fakes, e.g. fake_03349,fake_00511 (and their own real photos)")
+    ap.add_argument("--rescore", choices=["aeroblade", "corvi23", "stablesig"], default=None)
     args = ap.parse_args()
+    if args.rescore:
+        return rescore(args.rescore)
 
     plan = list(csv.DictReader(open(META / "trials.csv", encoding="utf-8")))
     have = [r for r in plan if (PREP / r["kind"] / f"{r['id']}.jpg").exists()]
