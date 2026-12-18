@@ -287,7 +287,8 @@ def write_logs():
         recs = {}
         for p in sorted((STATE / key).glob("fake_*.json")):
             r = json.loads(p.read_text())
-            if r["fake"] not in flags or abs(float(r["cutoff"]) - cut) > 1e-12:
+            if (r["fake"] not in flags or abs(float(r["cutoff"]) - cut) > 1e-12
+                    or r["caught_round0"] != (flags[r["fake"]][flag] == "1")):
                 stale += 1
                 continue
             recs[r["fake"]] = r
@@ -374,8 +375,8 @@ def main():
         for r in fakes:
             f = r["file"][:-4]
             rec = read_record(key, f)
-            if rec and abs(float(rec["cutoff"]) - cut) > 1e-12:
-                clear_fake(key, f)          # made with another cutoff: start this fake again
+            if rec and (abs(float(rec["cutoff"]) - cut) > 1e-12 or rec["caught_round0"] != (r[flag] == "1")):
+                clear_fake(key, f)          # made with another cutoff or score: start this fake again
                 rec, n_redo = None, n_redo + 1
             if rec and rec["finished"]:
                 n_done += 1
@@ -392,10 +393,10 @@ def main():
             todo.append({"id": f, "trial": r["trial"], "margin0": m0})
         print(f"\n{cname}: {len(todo)} fakes to attack, {n_done} already done (skipped), "
               f"{n_missed} missed at round 0 (nothing to attack)"
-              + (f", {n_redo} redone because the cutoff changed" if n_redo else ""))
+              + (f", {n_redo} redone because the cutoff or score changed" if n_redo else ""))
         if todo:
             det = cls()
-            scorer = Scorer(det, margin_fn, cut, args.batch or (32 if key == "stablesig" else 8))
+            scorer = Scorer(det, margin_fn, cut, args.batch or {"aeroblade": 4, "corvi23": 8}.get(key, 32))
             for t in sorted({x["trial"] for x in todo}, key=int):   # one trial at a time, to limit memory
                 part = [x for x in todo if x["trial"] == t]
                 print(f" trial {t}: {len(part)} fakes")

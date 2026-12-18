@@ -34,7 +34,7 @@ from pathlib import Path
 DF = Path(__file__).resolve().parents[1]
 META = DF / "images" / "metadata"
 ADV = DF / "images" / "adversarial"
-BATCH = {"aeroblade": 8, "corvi23": 8, "stablesig": 32}
+BATCH = {"aeroblade": 4, "corvi23": 8, "stablesig": 32}
 DETS = {  # key: (name in baseline_cutoffs.json, score column, flag column, class name)
     "aeroblade": ("AEROBLADE", "aeroblade_distance", "aeroblade_flag", "AeroBlade"),
     "corvi23": ("Corvi23", "corvi23_logit", "corvi23_flag", "Corvi23"),
